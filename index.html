@@ -109,7 +109,7 @@ button,input,textarea{font:inherit}button{cursor:pointer;border:0}a{color:#b9aaf
 (() => {
   const SUPABASE_URL = "https://oopjkeqsnkacbddyzkrx.supabase.co";
   // Public anon key only. Never put a service_role/secret key in this file.
-  const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJvb3Bqa2Vxc25rYWNiZGR5emtjeHgiLCJyb2xlIjoiYW5vbiIsImlhdCI6MTc5NzU4MDcwNCwiZXhwIjoyMTEzMTU2NzA0fQ.4s0wfZqphZdhKzl5B3o4GtTCOhoxqpY4-sQK3gSmIzc";
+  const SUPABASE_ANON_KEY = "sb_publishable_KB4n3kHma5Oj8muQQItyWg__BYdbwR8";
   const client = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
   let currentUser = null, currentProfile = null, authMode = "login", peopleCache = [], requestCache = [];
@@ -259,4 +259,4 @@ button,input,textarea{font:inherit}button{cursor:pointer;border:0}a{color:#b9aaf
 })();
 </script>
 </body>
- </html>
+</html>
