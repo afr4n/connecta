@@ -1,350 +1,48 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="theme-color" content="#090d18">
-<title>CONNECTA — Connect Beyond Limits</title>
-<meta name="description" content="CONNECTA — meet people, make meaningful connections and build communities. Free to use.">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#080d19"><title>CONNECTA — Connect Beyond Limits</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
-:root{--bg:#090d18;--panel:#111827;--panel2:#172235;--line:#273449;--text:#f4f7fb;--muted:#9aa9bd;--accent:#7c5cff;--accent2:#28d7b0;--danger:#ff667d}
-*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 15% 0%,#1a2140 0,transparent 32%),var(--bg);color:var(--text);font-family:Inter,system-ui,-apple-system,Segoe UI,Arial,sans-serif;min-height:100vh}
-button,input,textarea{font:inherit}button{cursor:pointer;border:0}a{color:#b9aaff}
-.wrap{max-width:1120px;margin:auto;padding:20px}.top{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-bottom:28px}.brand{display:flex;align-items:center;gap:10px;font-size:23px;font-weight:850;letter-spacing:1px}.logo{width:40px;height:40px;border-radius:14px;background:linear-gradient(135deg,var(--accent),var(--accent2));display:grid;place-items:center;font-weight:900;color:white}.tag{color:var(--muted);font-size:12px}
-.btn{padding:11px 16px;border-radius:12px;background:linear-gradient(135deg,var(--accent),#5c8cff);color:white;font-weight:750}.btn:disabled{opacity:.5;cursor:not-allowed}.btn.secondary{background:#26344b}.btn.ghost{background:transparent;border:1px solid var(--line);color:var(--text)}.btn.good{background:#087f69}.btn.danger{background:#87364b}
-.panel{background:rgba(17,24,39,.94);border:1px solid var(--line);border-radius:20px;padding:22px;box-shadow:0 18px 60px #0003}.auth{max-width:480px;margin:7vh auto}.auth h1{font-size:30px;margin:0 0 8px}.muted{color:var(--muted)}.field{margin:14px 0}.field label{display:block;font-size:13px;color:#c5d0df;margin-bottom:7px}.field input,.field textarea{width:100%;padding:13px 14px;border-radius:12px;background:#0b1220;border:1px solid var(--line);color:white;outline:none}.field input:focus,.field textarea:focus{border-color:var(--accent)}.field textarea{min-height:95px;resize:vertical}.switch{display:flex;gap:8px;margin:18px 0}.switch button{flex:1}.msg{font-size:13px;min-height:20px;margin-top:12px;color:var(--accent2)}
-.hidden{display:none!important}.layout{display:grid;grid-template-columns:230px 1fr;gap:18px}.sidebar{height:max-content;position:sticky;top:16px}.nav{display:grid;gap:7px;margin-top:18px}.nav button{text-align:left;background:transparent;color:#c4cfdf;padding:12px;border-radius:11px}.nav button.active,.nav button:hover{background:#25314a;color:white}.main{min-width:0}.welcome{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:18px}.welcome h1{margin:0 0 5px;font-size:27px}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.stat{background:#0d1524;border:1px solid var(--line);border-radius:15px;padding:16px}.stat b{font-size:24px;display:block}.stat span{font-size:12px;color:var(--muted)}
-.section{display:none}.section.active{display:block}.section h2{margin:0 0 8px}.section-head{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:15px}
-.person{display:flex;align-items:center;gap:12px;padding:13px 0;border-bottom:1px solid var(--line)}.person:last-child{border:0}.avatar{width:42px;height:42px;border-radius:50%;background:linear-gradient(135deg,#6954d9,#20b99c);display:grid;place-items:center;font-weight:800;flex:none}.person-info{flex:1;min-width:0}.person-info b{display:block;overflow-wrap:anywhere}.person-info small{color:var(--muted)}
-.pill{font-size:11px;border:1px solid var(--line);padding:5px 8px;border-radius:99px;color:#c5d0df}.actions{display:flex;gap:7px;flex-wrap:wrap}.empty{padding:25px;text-align:center;color:var(--muted);background:#0d1524;border-radius:14px}
-.footer{text-align:center;color:#718097;font-size:12px;padding:24px 0}.notice{padding:12px;border-radius:12px;background:#17243a;color:#bdc9dc;font-size:13px;margin-top:12px}
-@media(max-width:760px){.wrap{padding:14px}.layout{grid-template-columns:1fr}.sidebar{position:static;padding:14px}.nav{display:flex;overflow:auto;gap:5px}.nav button{white-space:nowrap;font-size:12px;padding:10px}.grid{grid-template-columns:1fr}.panel{padding:17px}.top{margin-bottom:18px}}
-</style>
-</head>
-<body>
-<div class="wrap">
-  <header class="top">
-    <div><div class="brand"><div class="logo">C</div> CONNECTA</div><div class="tag">CONNECT BEYOND LIMITS</div></div>
-    <div class="tag">A free space to connect</div>
-  </header>
-
-  <section id="authView" class="panel auth">
-    <h1 id="authTitle">Welcome to CONNECTA</h1>
-    <p class="muted" id="authSubtitle">Sign in to discover people and build real connections.</p>
-    <div class="switch">
-      <button class="btn" id="loginTab" type="button">Login</button>
-      <button class="btn secondary" id="signupTab" type="button">Create account</button>
-    </div>
-    <form id="authForm">
-      <div class="field" id="nameField"><label for="displayName">Your name</label><input id="displayName" autocomplete="name" maxlength="40" placeholder="Enter your name"></div>
-      <div class="field"><label for="email">Email address</label><input id="email" type="email" autocomplete="email" required placeholder="you@example.com"></div>
-      <div class="field"><label for="password">Password</label><input id="password" type="password" autocomplete="current-password" minlength="8" required placeholder="At least 8 characters"></div>
-      <button class="btn" id="authSubmit" style="width:100%" type="submit">Login</button>
-    </form>
-    <div id="authMessage" class="msg" role="status"></div>
-    <div class="notice">CONNECTA is free to use. Never share your password or verification codes with anyone.</div>
-  </section>
-
-  <section id="appView" class="hidden">
-    <div class="layout">
-      <aside class="panel sidebar">
-        <div class="brand" style="font-size:17px"><div class="logo" style="width:34px;height:34px">C</div> CONNECTA</div>
-        <div class="nav" id="nav">
-          <button class="active" data-page="home">⌂ &nbsp; Home</button>
-          <button data-page="people">◎ &nbsp; Find People</button>
-          <button data-page="connections">♡ &nbsp; Connections</button>
-          <button data-page="messages">✉ &nbsp; Messages</button>
-          <button data-page="communities">◈ &nbsp; Communities</button>
-          <button data-page="profile">◉ &nbsp; My Profile</button>
-          <button data-page="verification">✓ &nbsp; Verification</button>
-          <button data-page="monetization">✧ &nbsp; Monetization</button>
-          <button data-page="support">☏ &nbsp; Support</button>
-        </div>
-        <button class="btn ghost" id="logoutBtn" style="width:100%;margin-top:18px">Log out</button>
-      </aside>
-
-      <main class="main">
-        <section id="page-home" class="panel section active">
-          <div class="welcome"><div><h1 id="welcomeTitle">Welcome!</h1><div class="muted">Your space to discover, connect and grow.</div></div><span class="pill">FREE COMMUNITY</span></div>
-          <div class="grid">
-            <div class="stat"><b id="statPeople">—</b><span>People discoverable</span></div>
-            <div class="stat"><b id="statConnections">—</b><span>Your connection requests</span></div>
-            <div class="stat"><b id="statOnline">—</b><span>Members online now</span></div>
-          </div>
-          <div style="margin-top:20px"><h2>Start connecting</h2><p class="muted">Find people, send a connection request, and connect when they accept.</p><button class="btn" data-goto="people">Explore people</button></div>
-          <div class="notice">Some sections are being built. Chat, communities, verification and creator monetization are not active yet.</div>
-        </section>
-
-        <section id="page-people" class="panel section">
-          <div class="section-head"><div><h2>Find People</h2><div class="muted">Discover members and send a connection request.</div></div><button class="btn secondary" id="refreshPeople">Refresh</button></div>
-          <div class="field"><input id="peopleSearch" placeholder="Search by name..." maxlength="40"></div>
-          <div id="peopleList"><div class="empty">Loading members...</div></div>
-        </section>
-
-        <section id="page-connections" class="panel section">
-          <div class="section-head"><div><h2>Connections</h2><div class="muted">Manage requests and accepted connections.</div></div><button class="btn secondary" id="refreshConnections">Refresh</button></div>
-          <h3>Received requests</h3><div id="incomingList"><div class="empty">Loading...</div></div>
-          <h3 style="margin-top:24px">Sent requests & connections</h3><div id="outgoingList"><div class="empty">Loading...</div></div>
-        </section>
-
-        <section id="page-profile" class="panel section">
-          <h2>My Profile</h2><p class="muted">Update the name shown to other CONNECTA members.</p>
-          <div class="field"><label for="profileName">Display name</label><input id="profileName" maxlength="40" placeholder="Your name"></div>
-          <div class="field"><label>Email</label><input id="profileEmail" disabled></div>
-          <button class="btn" id="saveProfile">Save profile</button><div id="profileMessage" class="msg"></div>
-        </section>
-
-        <section id="page-messages" class="panel section">
-          <div class="section-head"><div><h2>Messages</h2><div class="muted">Chat directly with CONNECTA members.</div></div><button class="btn secondary" id="refreshInbox">Refresh</button></div>
-          <div class="grid" style="grid-template-columns:minmax(130px,.8fr) minmax(0,2fr);align-items:start">
-            <div><h3>Inbox</h3><div id="inboxList"><div class="empty">Loading conversations...</div></div></div>
-            <div>
-              <div id="chatHeader" class="notice">Choose a person from Explore or your inbox to start chatting.</div>
-              <div id="chatMessages" style="height:300px;overflow:auto;padding:12px 2px"><div class="empty">Your conversation will appear here.</div></div>
-              <form id="chatForm" class="hidden">
-                <div class="field"><textarea id="chatInput" maxlength="2000" placeholder="Write a message..." required></textarea></div>
-                <button class="btn" id="sendMessageBtn" type="submit">Send message</button>
-              </form>
-            </div>
-          </div>
-        </section>
-        <section id="page-communities" class="panel section"><h2>Communities</h2><div class="empty">Community creation and joining are coming soon.</div></section>
-        <section id="page-verification" class="panel section"><h2>Verification</h2><div class="empty">Verified badge applications will open after identity and moderation checks are implemented.</div></section>
-        <section id="page-monetization" class="panel section"><h2>Creator Monetization</h2><div class="empty">Creator monetization is planned. Eligibility, review and payout rules must be published before applications open.</div></section>
-        <section id="page-support" class="panel section"><h2>CONNECTA Support</h2><div class="empty">Support request system is being prepared. This is not a 24/7 live human support service yet.</div></section>
-      </main>
-    </div>
-  </section>
-  <div class="footer">© 2026 CONNECTA. Connect beyond limits. • Free to use</div>
-</div>
-
+:root{--bg:#080d19;--panel:#111a2b;--panel2:#172238;--line:#26334b;--muted:#9aa9c2;--text:#f4f7ff;--accent:#7c6cff;--cyan:#42d7d0;--good:#37c98b}*{box-sizing:border-box}html,body{margin:0;min-height:100%;background:var(--bg);color:var(--text);font-family:Inter,system-ui,-apple-system,Segoe UI,sans-serif}body{padding-bottom:82px}button,input,textarea{font:inherit}button{cursor:pointer;border:0}.wrap{width:min(100%,900px);margin:auto;padding:16px}.top{display:flex;align-items:center;justify-content:space-between;padding:12px 16px;border-bottom:1px solid var(--line);position:sticky;top:0;background:#080d19ed;backdrop-filter:blur(16px);z-index:5}.brand{font-size:22px;font-weight:900;letter-spacing:2px}.brand span{color:var(--cyan)}.sub{color:var(--muted);font-size:12px}.panel{background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:18px;margin:14px 0}.hero{padding:26px 20px;background:radial-gradient(circle at 90% 0,#393078 0,transparent 48%),var(--panel)}h1{font-size:30px;line-height:1.12;margin:0 0 10px}h2{font-size:21px;margin:0 0 6px}h3{font-size:15px;margin:0 0 10px}.muted{color:var(--muted)}.small{font-size:12px}.field{width:100%;padding:14px 15px;border-radius:13px;border:1px solid var(--line);background:#0b1322;color:white;outline:none;margin:7px 0}.field:focus{border-color:var(--accent)}.btn{padding:11px 15px;border-radius:12px;background:linear-gradient(135deg,var(--accent),#5d8bff);color:white;font-weight:700}.btn.secondary{background:#202c43;border:1px solid #35445e}.btn.good{background:#123d37;color:#8af0c4;border:1px solid #246b5c}.btn.full{width:100%;margin-top:8px}.row{display:flex;gap:9px;align-items:center}.row>*{min-width:0}.between{justify-content:space-between}.hidden{display:none!important}.tabs{display:flex;gap:8px;overflow:auto;padding:4px 0 10px;scrollbar-width:none}.tabs button{white-space:nowrap;padding:9px 13px;border-radius:99px;background:#172238;color:#b9c5da}.tabs button.active{background:#5145b8;color:white}.member{display:flex;align-items:center;gap:12px;padding:13px 0;border-bottom:1px solid var(--line)}.member:last-child{border:0}.avatar{width:43px;height:43px;flex:0 0 43px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(135deg,#4b4c9f,#1b9e9a);font-weight:800}.member-info{flex:1;min-width:0}.member-info strong{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.online{color:#55e2a6;font-size:11px}.actions{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}.actions .btn{padding:8px 10px;font-size:12px}.chat-layout{display:grid;grid-template-columns: minmax(0, .85fr) minmax(0, 1.5fr);gap:12px}.inbox{max-height:390px;overflow:auto}.inbox button{width:100%;text-align:left;background:transparent;color:white;border-bottom:1px solid var(--line);padding:12px 5px}.chatbox{min-width:0}.chat-head{padding:10px;border-bottom:1px solid var(--line);font-weight:700}.chat-messages{height:310px;overflow:auto;padding:12px;display:flex;flex-direction:column;gap:9px}.bubble{max-width:85%;padding:10px 12px;border-radius:15px;background:#202d45;overflow-wrap:anywhere}.bubble.mine{align-self:flex-end;background:#5145b8}.bubble time{display:block;font-size:10px;color:#c1c9dc;margin-top:4px}.chat-send{display:flex;gap:7px;padding:8px}.chat-send input{flex:1;min-width:0;margin:0}.bottomnav{position:fixed;bottom:0;left:0;right:0;z-index:10;background:#0d1525f5;border-top:1px solid var(--line);padding:8px max(8px,env(safe-area-inset-right)) calc(8px + env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-left));display:flex;justify-content:space-around;backdrop-filter:blur(16px)}.bottomnav button{background:none;color:#9eacc4;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:10px;padding:5px 9px}.bottomnav button b{font-size:19px;font-weight:500}.bottomnav button.active{color:#a99eff}.status{padding:10px 12px;border-radius:12px;background:#16243a;color:#cbd6e9;margin:10px 0;font-size:13px}.empty{text-align:center;padding:30px 12px;color:var(--muted)}.pill{font-size:11px;color:#a9b8d1;border:1px solid var(--line);padding:6px 8px;border-radius:99px}
+@media(max-width:650px){body{padding-bottom:82px}.wrap{padding:10px}.top{padding:11px 14px}.panel{padding:15px;border-radius:17px;margin:10px 0}.hero{padding:23px 17px}h1{font-size:27px}.chat-layout{grid-template-columns:minmax(0,1fr);gap:8px}.inbox{display:flex;gap:7px;max-height:none;overflow-x:auto;padding-bottom:5px}.inbox button{flex:0 0 125px;border:1px solid var(--line);border-radius:12px;padding:10px;background:#121d30}.chat-messages{height:48vh;min-height:220px;max-height:430px}.chatbox{border:1px solid var(--line);border-radius:14px;overflow:hidden}.actions{gap:5px}.actions .btn{padding:8px 9px}.member{gap:9px}.avatar{width:38px;height:38px;flex-basis:38px}.member-info strong{font-size:13px}.bottomnav button{padding:5px 7px}}
+</style></head><body>
+<header class="top"><div><div class="brand">CONNECT<span>A</span></div><div class="sub">Connect beyond limits</div></div><div id="userMini" class="small muted"></div></header>
+<main class="wrap">
+<section id="authView" class="panel hero"><div class="sub">A NEW WAY TO CONNECT</div><h1>Meet people.<br><span style="color:var(--cyan)">Start a conversation.</span></h1><p class="muted">Talk first. Connect if you both want to. CONNECTA is free to use.</p><div id="authMsg" class="status hidden"></div><input id="authName" class="field hidden" placeholder="Your display name"><input id="authEmail" class="field" type="email" placeholder="Email address"><input id="authPass" class="field" type="password" placeholder="Password (min 8 characters)"><button id="loginBtn" class="btn full">Log in</button><button id="signupBtn" class="btn secondary full">Create free account</button><p class="small muted">Use the email and password you registered with.</p></section>
+<div id="appView" class="hidden"><section class="hero panel"><div class="sub">WELCOME TO CONNECTA</div><h1>Connection starts<br>with a conversation.</h1><p class="muted">Discover people and message them directly. No connection request needed to chat.</p><div class="row"><span class="pill" id="onlineCount">Checking online…</span><span class="pill">Free for everyone</span></div></section>
+<div class="tabs" id="tabs"><button class="active" data-page="home">Home</button><button data-page="explore">Explore</button><button data-page="messages">Messages</button><button data-page="connections">Connections</button><button data-page="profile">Profile</button></div>
+<section id="page-home" class="panel"><h2>Your space to connect</h2><p class="muted">Browse members, start a private chat, and send a connection request only when you feel like connecting.</p><button class="btn" data-goto="explore">Explore people</button></section>
+<section id="page-explore" class="panel hidden"><div class="row between"><div><h2>Explore people</h2><div class="muted small">Message anyone without adding first.</div></div><button class="btn secondary" id="refreshPeople">Refresh</button></div><div id="peopleList"><div class="empty">Loading members…</div></div></section>
+<section id="page-messages" class="panel hidden"><h2>Messages</h2><p class="muted small">Your conversations. You can message people before connecting.</p><div class="chat-layout"><div><h3>Inbox</h3><div id="inboxList" class="inbox"><div class="empty">No conversations yet.</div></div></div><div class="chatbox"><div id="chatHeader" class="chat-head">Select a conversation</div><div id="chatMessages" class="chat-messages"><div class="empty">Choose a person from Explore and tap Message.</div></div><form id="chatForm" class="chat-send hidden"><input id="chatInput" class="field" maxlength="2000" placeholder="Write a message…"><button class="btn">Send</button></form></div></div></section>
+<section id="page-connections" class="panel hidden"><h2>Connection requests</h2><div id="requestsList"><div class="empty">Loading…</div></div></section>
+<section id="page-profile" class="panel hidden"><h2>Your profile</h2><label class="small muted">Display name</label><input id="profileName" class="field" maxlength="60" placeholder="Your name"><button id="saveProfile" class="btn">Save profile</button><button id="logoutBtn" class="btn secondary" style="float:right">Log out</button><div id="profileMsg" class="status hidden"></div></section>
+</div></main>
+<nav id="bottomNav" class="bottomnav hidden"><button class="active" data-page="home"><b>⌂</b>Home</button><button data-page="explore"><b>⌕</b>Explore</button><button data-page="messages"><b>▤</b>Messages</button><button data-page="connections"><b>♡</b>Connect</button><button data-page="profile"><b>☻</b>Profile</button></nav>
 <script>
-(() => {
-  const SUPABASE_URL = "https://oopjkeqsnkacbddyzkrx.supabase.co";
-  // Public anon key only. Never put a service_role/secret key in this file.
-  const SUPABASE_ANON_KEY = "sb_publishable_KB4n3kHma5Oj8muQQItyWg__BYdbwR8";
-  const client = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
-
-  let currentUser = null, currentProfile = null, authMode = "login", peopleCache = [], requestCache = [];
-
-  const $ = id => document.getElementById(id);
-  const escapeHTML = value => String(value ?? "").replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
-  const initials = name => (String(name || "?").trim().split(/\s+/).slice(0,2).map(x=>x[0]||"").join("").toUpperCase() || "?");
-  function showMessage(id, text, isError=false){ const el=$(id); el.textContent=text; el.style.color=isError?"#ff8294":"#28d7b0"; }
-  function setAuthMode(mode){
-    authMode=mode;
-    $("authTitle").textContent=mode==="login"?"Welcome to CONNECTA":"Create your CONNECTA account";
-    $("authSubtitle").textContent=mode==="login"?"Sign in to discover people and build real connections.":"Join for free and start meeting people.";
-    $("nameField").classList.toggle("hidden",mode==="login");
-    $("loginTab").className=mode==="login"?"btn":"btn secondary";
-    $("signupTab").className=mode==="signup"?"btn":"btn secondary";
-    $("authSubmit").textContent=mode==="login"?"Login":"Create account";
-    $("password").autocomplete=mode==="login"?"current-password":"new-password";
-    showMessage("authMessage","");
-  }
-  $("loginTab").onclick=()=>setAuthMode("login");
-  $("signupTab").onclick=()=>setAuthMode("signup");
-
-  async function loadProfile(){
-    const {data,error}=await client.from("profiles").select("id,display_name").eq("id",currentUser.id).maybeSingle();
-    if(error){console.error(error); currentProfile={id:currentUser.id,display_name:currentUser.user_metadata?.display_name||currentUser.email.split("@")[0]};}
-    else currentProfile=data || {id:currentUser.id,display_name:currentUser.user_metadata?.display_name||currentUser.email.split("@")[0]};
-    $("welcomeTitle").textContent="Welcome, "+(currentProfile.display_name||"Member")+"!";
-    $("profileName").value=currentProfile.display_name||"";
-    $("profileEmail").value=currentUser.email||"";
-  }
-  function showApp(){
-    $("authView").classList.add("hidden"); $("appView").classList.remove("hidden");
-    loadProfile().then(()=>{loadPeople();loadConnections();updatePresence();});
-    if(presencePoller) clearInterval(presencePoller);
-    presencePoller=setInterval(updatePresence,60000);
-  }
-  function showAuth(){
-    $("appView").classList.add("hidden"); $("authView").classList.remove("hidden");
-    if(presencePoller) clearInterval(presencePoller);
-    if(chatPoller) clearInterval(chatPoller);
-  }
-
-  $("authForm").addEventListener("submit",async e=>{
-    e.preventDefault(); const email=$("email").value.trim(), password=$("password").value;
-    $("authSubmit").disabled=true; showMessage("authMessage",authMode==="login"?"Signing in...":"Creating account...");
-    try{
-      if(authMode==="signup"){
-        const display_name=$("displayName").value.trim();
-        if(!display_name){showMessage("authMessage","Please enter your name.",true);return;}
-        const {data,error}=await client.auth.signUp({email,password,options:{data:{display_name}}});
-        if(error) throw error;
-        if(data.session){currentUser=data.user;showApp();}
-        else showMessage("authMessage","Account created. Check your email to confirm, then log in.");
-      }else{
-        const {data,error}=await client.auth.signInWithPassword({email,password});
-        if(error) throw error; currentUser=data.user; showApp();
-      }
-    }catch(err){showMessage("authMessage",err.message||"Something went wrong.",true);}
-    finally{$("authSubmit").disabled=false;}
-  });
-
-  $("logoutBtn").onclick=async()=>{const {error}=await client.auth.signOut();if(error)alert(error.message);currentUser=null;currentProfile=null;showAuth();};
-  $("nav").addEventListener("click",e=>{
-    const btn=e.target.closest("[data-page]"); if(!btn)return; goPage(btn.dataset.page);
-  });
-  document.addEventListener("click",e=>{const btn=e.target.closest("[data-goto]");if(btn)goPage(btn.dataset.goto);});
-  function goPage(page){
-    document.querySelectorAll(".section").forEach(s=>s.classList.remove("active"));
-    $("page-"+page)?.classList.add("active");
-    document.querySelectorAll("#nav [data-page]").forEach(b=>b.classList.toggle("active",b.dataset.page===page));
-    if(page==="people")loadPeople(); if(page==="connections")loadConnections(); if(page==="messages")loadInbox();
-  }
-
-  async function loadPeople(){
-    const list=$("peopleList"); list.innerHTML='<div class="empty">Loading members...</div>';
-    const {data,error}=await client.from("profiles").select("id,display_name,last_seen_at").neq("id",currentUser.id).order("display_name").limit(60);
-    if(error){console.error("CONNECTA people error:",error);list.innerHTML='<div class="empty">Database Error: '+escapeHTML(error.message)+'</div>';return;}
-    peopleCache=data||[];
-    $("statPeople").textContent=String(peopleCache.length);
-    renderPeople();
-    await loadOnlineCount();
-  }
-  function renderPeople(){
-    const query=$("peopleSearch").value.trim().toLowerCase();
-    const filtered=peopleCache.filter(p=>(p.display_name||"").toLowerCase().includes(query));
-    const list=$("peopleList");
-    if(!filtered.length){list.innerHTML='<div class="empty">No members found. Try another name.</div>';return;}
-    list.innerHTML=filtered.map(p=>{
-      const req=requestCache.find(r=>(r.requester_id===currentUser.id&&r.recipient_id===p.id)||(r.requester_id===p.id&&r.recipient_id===currentUser.id));
-      let action='';
-      if(req?.status==="accepted") action='<span class="pill">Connected</span>';
-      else if(req?.requester_id===currentUser.id&&req?.status==="pending") action='<span class="pill">Request sent</span>';
-      else if(req?.recipient_id===currentUser.id&&req?.status==="pending") action='<button class="btn good" data-accept="'+req.id+'">Accept</button>'; 
-      else action='<button class="btn" data-connect="'+p.id+'">Connect</button>';
-      return '<div class="person"><div class="avatar">'+escapeHTML(initials(p.display_name))+'</div><div class="person-info"><b>'+escapeHTML(p.display_name||"CONNECTA member")+'</b><small>CONNECTA member</small></div>'+action+'</div>';
-    }).join("");
-  }
-  $("peopleSearch").addEventListener("input",renderPeople);
-  $("refreshPeople").onclick=async()=>{await loadConnections();await loadPeople();};
-  $("peopleList").addEventListener("click",async e=>{
-    const connect=e.target.closest("[data-connect]"), accept=e.target.closest("[data-accept]");
-    const message=e.target.closest("[data-message]");
-    if(connect) await sendRequest(connect.dataset.connect);
-    if(accept) await updateRequest(accept.dataset.accept,"accepted");
-    if(message) openChat(message.dataset.message,message.dataset.name);
-  });
-
-  async function loadConnections(){
-    const {data,error}=await client.from("connection_requests").select("id,requester_id,recipient_id,status,created_at").or("requester_id.eq."+currentUser.id+",recipient_id.eq."+currentUser.id).order("created_at",{ascending:false}).limit(100);
-    if(error){console.error("CONNECTA requests error:",error);$("incomingList").innerHTML='<div class="empty">Connection system setup needed: '+escapeHTML(error.message)+'</div>';$("outgoingList").innerHTML="";requestCache=[];return;}
-    requestCache=data||[]; $("statConnections").textContent=String(requestCache.length);
-    const ids=[...new Set(requestCache.map(r=>r.requester_id===currentUser.id?r.recipient_id:r.requester_id))];
-    let profiles=[];
-    if(ids.length){const result=await client.from("profiles").select("id,display_name").in("id",ids);if(!result.error)profiles=result.data||[];}
-    const byId=Object.fromEntries(profiles.map(p=>[p.id,p]));
-    const personHTML=(r,received)=>{
-      const otherId=received?r.requester_id:r.recipient_id, p=byId[otherId], name=p?.display_name||"CONNECTA member";
-      let controls=r.status==="accepted"?'<span class="pill">Connected</span>':r.status==="pending"&&received?'<button class="btn good" data-action="accepted" data-id="'+r.id+'">Accept</button><button class="btn danger" data-action="declined" data-id="'+r.id+'">Decline</button>':r.status==="pending"?'<span class="pill">Pending</span>':'<span class="pill">Declined</span>';
-      return '<div class="person"><div class="avatar">'+escapeHTML(initials(name))+'</div><div class="person-info"><b>'+escapeHTML(name)+'</b><small>'+escapeHTML(r.status)+'</small></div><div class="actions">'+controls+'</div></div>';
-    };
-    const incoming=requestCache.filter(r=>r.recipient_id===currentUser.id&&r.status==="pending");
-    const outgoing=requestCache.filter(r=>r.requester_id===currentUser.id||r.status==="accepted");
-    $("incomingList").innerHTML=incoming.length?incoming.map(r=>personHTML(r,true)).join(""):'<div class="empty">No new requests.</div>';
-    $("outgoingList").innerHTML=outgoing.length?outgoing.map(r=>personHTML(r,false)).join(""):'<div class="empty">No sent requests or connections yet.</div>';
-    renderPeople();
-  }
-  async function sendRequest(recipientId){
-    const {error}=await client.from("connection_requests").insert({requester_id:currentUser.id,recipient_id:recipientId});
-    if(error){alert(error.message);return;} await loadConnections(); await loadPeople();
-  }
-  async function updateRequest(id,status){
-    const {error}=await client.from("connection_requests").update({status}).eq("id",id);
-    if(error){alert(error.message);return;} await loadConnections(); await loadPeople();
-  }
-  $("refreshConnections").onclick=loadConnections;
-  $("incomingList").addEventListener("click",async e=>{const b=e.target.closest("[data-action]");if(b)await updateRequest(b.dataset.id,b.dataset.action);});
-  $("outgoingList").addEventListener("click",async e=>{const b=e.target.closest("[data-action]");if(b)await updateRequest(b.dataset.id,b.dataset.action);});
-
-
-  let activeChatUser = null;
-  let chatPoller = null;
-  let presencePoller = null;
-
-  async function updatePresence(){
-    if(!currentUser) return;
-    const {error}=await client.from("profiles").update({last_seen_at:new Date().toISOString()}).eq("id",currentUser.id);
-    if(error) console.warn("Presence update:",error.message);
-    await loadOnlineCount();
-  }
-  async function loadOnlineCount(){
-    const cutoff=new Date(Date.now()-120000).toISOString();
-    const {data,error}=await client.from("profiles").select("id,last_seen_at").gte("last_seen_at",cutoff);
-    if(error){console.warn("Online count:",error.message);$("statOnline").textContent="—";return;}
-    $("statOnline").textContent=String((data||[]).length);
-  }
-  async function openChat(userId,name){
-    activeChatUser=userId;
-    goPage("messages");
-    $("chatHeader").textContent="Chat with "+(name||"CONNECTA member");
-    $("chatForm").classList.remove("hidden");
-    await loadInbox();
-    await loadChat();
-    if(chatPoller) clearInterval(chatPoller);
-    chatPoller=setInterval(loadChat,4000);
-  }
-  async function loadInbox(){
-    const {data,error}=await client.from("direct_messages").select("id,sender_id,recipient_id,body,created_at").or("sender_id.eq."+currentUser.id+",recipient_id.eq."+currentUser.id).order("created_at",{ascending:false}).limit(100);
-    if(error){$("inboxList").innerHTML='<div class="empty">Message database setup needed: '+escapeHTML(error.message)+'</div>';return;}
-    const latestByPerson=new Map();
-    (data||[]).forEach(m=>{const peer=m.sender_id===currentUser.id?m.recipient_id:m.sender_id;if(!latestByPerson.has(peer))latestByPerson.set(peer,m);});
-    const ids=[...latestByPerson.keys()];
-    if(!ids.length){$("inboxList").innerHTML='<div class="empty">No messages yet. Find someone in Explore.</div>';return;}
-    const {data:profiles}=await client.from("profiles").select("id,display_name").in("id",ids);
-    const names=Object.fromEntries((profiles||[]).map(x=>[x.id,x.display_name]));
-    $("inboxList").innerHTML=ids.map(id=>'<button class="btn ghost" style="display:block;width:100%;text-align:left;margin:6px 0" data-open-chat="'+id+'" data-name="'+escapeHTML(names[id]||"Member")+'">'+escapeHTML(names[id]||"Member")+'<small style="display:block;color:#9aa9bd;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+escapeHTML(latestByPerson.get(id).body)+'</small></button>').join("");
-  }
-  async function loadChat(){
-    if(!activeChatUser||!currentUser)return;
-    const {data,error}=await client.from("direct_messages").select("id,sender_id,recipient_id,body,created_at").or("and(sender_id.eq."+currentUser.id+",recipient_id.eq."+activeChatUser+"),and(sender_id.eq."+activeChatUser+",recipient_id.eq."+currentUser.id+")").order("created_at",{ascending:true}).limit(100);
-    if(error){$("chatMessages").innerHTML='<div class="empty">Could not load chat: '+escapeHTML(error.message)+'</div>';return;}
-    if(!data?.length){$("chatMessages").innerHTML='<div class="empty">Say hello and start the conversation.</div>';return;}
-    $("chatMessages").innerHTML=data.map(m=>{
-      const mine=m.sender_id===currentUser.id;
-      return '<div style="display:flex;justify-content:'+(mine?'flex-end':'flex-start')+';margin:8px 0"><div style="max-width:85%;padding:10px 13px;border-radius:14px;background:'+(mine?'#5542b7':'#25344b')+';overflow-wrap:anywhere"><div>'+escapeHTML(m.body)+'</div><small style="opacity:.7">'+new Date(m.created_at).toLocaleString()+'</small></div></div>';
-    }).join("");
-    $("chatMessages").scrollTop=$("chatMessages").scrollHeight;
-    await loadInbox();
-  }
-  $("chatForm").addEventListener("submit",async e=>{
-    e.preventDefault();
-    const body=$("chatInput").value.trim();
-    if(!body||!activeChatUser)return;
-    $("sendMessageBtn").disabled=true;
-    const {error}=await client.from("direct_messages").insert({sender_id:currentUser.id,recipient_id:activeChatUser,body});
-    $("sendMessageBtn").disabled=false;
-    if(error){alert("Message could not be sent: "+error.message);return;}
-    $("chatInput").value="";
-    await loadChat();
-  });
-  $("inboxList").addEventListener("click",e=>{
-    const b=e.target.closest("[data-open-chat]");
-    if(b)openChat(b.dataset.openChat,b.dataset.name);
-  });
-  $("refreshInbox").onclick=async()=>{await loadInbox();await loadChat();};
-
-  $("saveProfile").onclick=async()=>{
-    const name=$("profileName").value.trim(); if(!name){showMessage("profileMessage","Name cannot be empty.",true);return;}
-    const {error}=await client.from("profiles").update({display_name:name}).eq("id",currentUser.id);
-    if(error){showMessage("profileMessage",error.message,true);return;}
-    currentProfile.display_name=name; $("welcomeTitle").textContent="Welcome, "+name+"!"; showMessage("profileMessage","Profile updated successfully.");
-    await loadPeople();
-  };
-
-  async function init(){
-    const {data:{session},error}=await client.auth.getSession();
-    if(error)console.error(error);
-    if(session){currentUser=session.user;showApp();}else showAuth();
-    client.auth.onAuthStateChange((_event,session)=>{if(session){currentUser=session.user;showApp();}else{currentUser=null;showAuth();}});
-  }
-  init();
-})();
-</script>
-</body>
-</html>
+const SUPABASE_URL='https://oopjkeqsnkacbddyzkrx.supabase.co';
+const SUPABASE_KEY='sb_publishable_KB4n3kHma5Oj8muQQItyWg__BYdbwR8';
+const sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+let currentUser=null, activePerson=null, peopleCache=[], messagePoll=null, presenceTimer=null;
+const $=id=>document.getElementById(id);const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function notice(id,msg){$(id).textContent=msg;$(id).classList.remove('hidden')}
+function setAuthMode(){ $('authView').classList.remove('hidden');$('appView').classList.add('hidden');$('bottomNav').classList.add('hidden') }
+function setAppMode(){ $('authView').classList.add('hidden');$('appView').classList.remove('hidden');$('bottomNav').classList.remove('hidden');$('userMini').textContent=currentUser.email||''; }
+function go(page){document.querySelectorAll('[id^="page-"]').forEach(e=>e.classList.add('hidden'));$('page-'+page).classList.remove('hidden');document.querySelectorAll('[data-page]').forEach(b=>b.classList.toggle('active',b.dataset.page===page));if(page==='explore')loadPeople();if(page==='connections')loadRequests();if(page==='messages')loadInbox();}
+document.querySelectorAll('[data-page]').forEach(b=>b.addEventListener('click',()=>go(b.dataset.page)));document.querySelectorAll('[data-goto]').forEach(b=>b.addEventListener('click',()=>go(b.dataset.goto)));
+$('loginBtn').onclick=async()=>{const {data,error}=await sb.auth.signInWithPassword({email:$('authEmail').value.trim(),password:$('authPass').value});if(error)return notice('authMsg',error.message);await boot(data.user)};
+$('signupBtn').onclick=async()=>{const email=$('authEmail').value.trim(),password=$('authPass').value,name=$('authName').value.trim()||email.split('@')[0];if(password.length<8)return notice('authMsg','Password must be at least 8 characters.');const {data,error}=await sb.auth.signUp({email,password,options:{data:{display_name:name}}});if(error)return notice('authMsg',error.message);if(data.session)await boot(data.user);else notice('authMsg','Account created. Check your email to confirm, then log in.')};
+$('authName').classList.remove('hidden');
+async function boot(user){currentUser=user;setAppMode();const {data:profile}=await sb.from('profiles').select('display_name').eq('id',user.id).maybeSingle();$('profileName').value=profile?.display_name||user.user_metadata?.display_name||'';await updatePresence();loadPeople();presenceTimer=setInterval(updatePresence,60000);go('home')}
+async function updatePresence(){if(!currentUser)return;await sb.from('profiles').update({last_seen_at:new Date().toISOString()}).eq('id',currentUser.id);const cutoff=new Date(Date.now()-120000).toISOString();const {count}=await sb.from('profiles').select('id',{count:'exact',head:true}).gte('last_seen_at',cutoff);$('onlineCount').textContent=(count??0)+' online now'}
+async function loadPeople(){if(!currentUser)return;$('peopleList').innerHTML='<div class="empty">Loading members…</div>';const {data,error}=await sb.from('profiles').select('id,display_name,last_seen_at').neq('id',currentUser.id).order('display_name').limit(80);if(error){$('peopleList').innerHTML='<div class="status">Could not load members: '+esc(error.message)+'</div>';return}peopleCache=data||[];const {data:reqs}=await sb.from('connection_requests').select('id,requester_id,recipient_id,status').or('requester_id.eq.'+currentUser.id+',recipient_id.eq.'+currentUser.id);const reqMap=new Map();(reqs||[]).forEach(r=>{const other=r.requester_id===currentUser.id?r.recipient_id:r.requester_id;reqMap.set(other,r)});if(!peopleCache.length){$('peopleList').innerHTML='<div class="empty">No other members found yet.</div>';return}$('peopleList').innerHTML=peopleCache.map(p=>{const r=reqMap.get(p.id),online=p.last_seen_at&&Date.now()-new Date(p.last_seen_at).getTime()<120000;let connect='';if(r?.status==='accepted')connect='<span class="pill">Connected</span>';else if(r?.status==='pending'&&r.requester_id===currentUser.id)connect='<span class="pill">Request sent</span>';else if(r?.status==='pending'&&r.recipient_id===currentUser.id)connect='<button class="btn good" data-accept="'+p.id+'">Accept</button>';else connect='<button class="btn secondary" data-connect="'+p.id+'">Connect</button>';return '<div class="member"><div class="avatar">'+esc((p.display_name||'M').slice(0,1).toUpperCase())+'</div><div class="member-info"><strong>'+esc(p.display_name||'CONNECTA member')+'</strong><span class="'+(online?'online':'muted small')+'">'+(online?'● Online':'Offline')+'</span></div><div class="actions">'+connect+'<button class="btn" data-message="'+p.id+'">Message</button></div></div>'}).join('');$('peopleList').querySelectorAll('[data-message]').forEach(b=>b.onclick=()=>openChat(b.dataset.message));$('peopleList').querySelectorAll('[data-connect]').forEach(b=>b.onclick=()=>sendRequest(b.dataset.connect));$('peopleList').querySelectorAll('[data-accept]').forEach(b=>b.onclick=()=>acceptRequest(b.dataset.accept));}
+async function sendRequest(id){const {error}=await sb.from('connection_requests').insert({requester_id:currentUser.id,recipient_id:id,status:'pending'});if(error){alert(error.message);return}loadPeople()}
+async function acceptRequest(id){const {error}=await sb.from('connection_requests').update({status:'accepted'}).eq('requester_id',id).eq('recipient_id',currentUser.id).eq('status','pending');if(error){alert(error.message);return}loadPeople();loadRequests()}
+async function loadRequests(){const {data,error}=await sb.from('connection_requests').select('id,requester_id,recipient_id,status').or('requester_id.eq.'+currentUser.id+',recipient_id.eq.'+currentUser.id).order('id',{ascending:false});if(error){$('requestsList').innerHTML='<div class="status">'+esc(error.message)+'</div>';return}const rows=data||[];if(!rows.length){$('requestsList').innerHTML='<div class="empty">No requests yet.</div>';return}const ids=[...new Set(rows.map(r=>r.requester_id===currentUser.id?r.recipient_id:r.requester_id))];const {data:profiles}=await sb.from('profiles').select('id,display_name').in('id',ids);const names=new Map((profiles||[]).map(p=>[p.id,p.display_name]));$('requestsList').innerHTML=rows.map(r=>{const incoming=r.recipient_id===currentUser.id&&r.status==='pending',other=r.requester_id===currentUser.id?r.recipient_id:r.requester_id;return '<div class="member"><div class="member-info"><strong>'+esc(names.get(other)||'Member')+'</strong><span class="muted small">'+esc(r.status)+'</span></div><div class="actions">'+(incoming?'<button class="btn good" data-accept="'+other+'">Accept</button>':'')+'</div></div>'}).join('');$('requestsList').querySelectorAll('[data-accept]').forEach(b=>b.onclick=()=>acceptRequest(b.dataset.accept))}
+async function loadInbox(){if(!currentUser)return;const {data,error}=await sb.from('direct_messages').select('sender_id,recipient_id,body,created_at').or('sender_id.eq.'+currentUser.id+',recipient_id.eq.'+currentUser.id).order('created_at',{ascending:false}).limit(100);if(error){$('inboxList').innerHTML='<div class="empty">'+esc(error.message)+'</div>';return}const rows=data||[],ids=[...new Set(rows.map(m=>m.sender_id===currentUser.id?m.recipient_id:m.sender_id))];if(!ids.length){$('inboxList').innerHTML='<div class="empty">No conversations yet.</div>';return}const {data:profiles}=await sb.from('profiles').select('id,display_name').in('id',ids);const names=new Map((profiles||[]).map(p=>[p.id,p.display_name]));$('inboxList').innerHTML=ids.map(id=>'<button data-inbox="'+id+'"><strong>'+esc(names.get(id)||'Member')+'</strong><div class="small muted">Open conversation</div></button>').join('');$('inboxList').querySelectorAll('[data-inbox]').forEach(b=>b.onclick=()=>openChat(b.dataset.inbox,names.get(b.dataset.inbox)))}
+async function openChat(id,name){activePerson=id;const p=peopleCache.find(x=>x.id===id);$('chatHeader').textContent=name||p?.display_name||'Conversation';$('chatForm').classList.remove('hidden');go('messages');await loadChat();if(messagePoll)clearInterval(messagePoll);messagePoll=setInterval(loadChat,5000)}
+async function loadChat(){if(!activePerson)return;const {data,error}=await sb.from('direct_messages').select('id,sender_id,recipient_id,body,created_at').or('and(sender_id.eq.'+currentUser.id+',recipient_id.eq.'+activePerson+'),and(sender_id.eq.'+activePerson+',recipient_id.eq.'+currentUser.id+')').order('created_at',{ascending:true}).limit(150);if(error){$('chatMessages').innerHTML='<div class="empty">'+esc(error.message)+'</div>';return}const rows=data||[];$('chatMessages').innerHTML=rows.length?rows.map(m=>'<div class="bubble '+(m.sender_id===currentUser.id?'mine':'')+'">'+esc(m.body)+'<time>'+new Date(m.created_at).toLocaleString()+'</time></div>').join(''):'<div class="empty">Say hello and start the conversation.</div>';$('chatMessages').scrollTop=$('chatMessages').scrollHeight}
+$('chatForm').onsubmit=async e=>{e.preventDefault();const body=$('chatInput').value.trim();if(!body||!activePerson)return;const {error}=await sb.from('direct_messages').insert({sender_id:currentUser.id,recipient_id:activePerson,body});if(error){alert(error.message);return}$('chatInput').value='';await loadChat();loadInbox()};
+$('refreshPeople').onclick=loadPeople;$('saveProfile').onclick=async()=>{const display_name=$('profileName').value.trim();if(!display_name)return notice('profileMsg','Please enter a display name.');const {error}=await sb.from('profiles').update({display_name}).eq('id',currentUser.id);notice('profileMsg',error?error.message:'Profile updated.')};$('logoutBtn').onclick=async()=>{if(presenceTimer)clearInterval(presenceTimer);if(messagePoll)clearInterval(messagePoll);await sb.auth.signOut();currentUser=null;setAuthMode()};
+sb.auth.getSession().then(({data})=>{if(data.session)boot(data.session.user)});sb.auth.onAuthStateChange((event,session)=>{if(event==='SIGNED_OUT'){currentUser=null;setAuthMode()}});
+</script></body></html>
