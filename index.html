@@ -1,470 +1,310 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="theme-color" content="#090d18">
 <title>CONNECTA — Connect Beyond Limits</title>
-<meta name="description" content="CONNECTA is a new generation of social connection and communication. Connect freely, talk instantly and discover communities.">
-
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
-:root {
-  --bg:#090d18;
-  --panel:#111827;
-  --panel2:#172235;
-  --text:#f4f7ff;
-  --muted:#8d9ab0;
-  --accent:#8b7cff;
-  --cyan:#52d9d0;
-  --border:rgba(255,255,255,.09);
-}
-*{box-sizing:border-box;margin:0;padding:0}
-body{
-  background:var(--bg);
-  color:var(--text);
-  font-family:Inter,system-ui,-apple-system,sans-serif;
-  min-height:100vh;
-}
-button{cursor:pointer;font:inherit}
-a{color:inherit;text-decoration:none}
-.container{width:min(1160px,92%);margin:auto}
-header{
-  height:76px;display:flex;align-items:center;
-  justify-content:space-between;
-  border-bottom:1px solid var(--border);
-  position:sticky;top:0;z-index:10;
-  background:rgba(9,13,24,.94);
-  backdrop-filter:blur(15px);
-  padding:0 4%;
-}
-.logo{font-size:25px;font-weight:900;letter-spacing:2px}
-.logo span{color:var(--accent)}
-nav{display:flex;gap:28px;color:var(--muted);font-size:14px}
-nav a:hover{color:white}
-.actions{display:flex;gap:10px}
-.btn{
-  padding:11px 19px;border-radius:12px;
-  border:1px solid var(--border);
-  background:var(--panel2);color:white;
-  font-weight:650;
-}
-.btn.primary{
-  background:linear-gradient(120deg,#7868f6,#a18aff);
-  border:0;color:white;
-}
-.btn:hover{transform:translateY(-2px);filter:brightness(1.12)}
-.btn:disabled{opacity:.6;cursor:wait}
-.hero{
-  padding:100px 0 75px;
-  text-align:center;
-  background:radial-gradient(ellipse at 50% 0%,rgba(124,105,255,.20),transparent 58%);
-}
-.tag{
-  display:inline-block;padding:8px 15px;
-  border:1px solid rgba(139,124,255,.35);
-  border-radius:30px;color:#b7aaff;
-  font-size:12px;letter-spacing:1px;
-  background:rgba(139,124,255,.08);
-}
-.hero h1{
-  font-size:clamp(43px,8vw,78px);
-  line-height:1.08;margin:25px auto;
-  letter-spacing:-3px;max-width:850px;
-}
-.gradient{
-  background:linear-gradient(90deg,#9c8aff,#56d9d1);
-  -webkit-background-clip:text;
-  background-clip:text;color:transparent;
-}
-.hero p{
-  color:var(--muted);max-width:590px;
-  margin:0 auto 30px;line-height:1.8;
-  font-size:16px;
-}
-.hero-buttons{display:flex;justify-content:center;gap:13px;flex-wrap:wrap}
-.hero-note{color:var(--muted);font-size:12px;margin-top:20px}
-.preview{
-  margin:65px auto 0;max-width:900px;
-  padding:16px;border:1px solid var(--border);
-  border-radius:22px;background:rgba(22,32,51,.8);
-  box-shadow:0 25px 90px rgba(0,0,0,.3);
-  text-align:left;
-}
-.preview-top{display:flex;gap:7px;padding:5px 5px 17px}
-.dot{width:9px;height:9px;border-radius:50%;background:#5b6680}
-.preview-content{display:grid;grid-template-columns:190px 1fr;gap:15px}
-.side,.feed,.feature,.community,.plan{
-  background:var(--panel);border:1px solid var(--border);
-  border-radius:15px;padding:18px;
-}
-.side div{padding:12px 4px;color:var(--muted);font-size:13px}
-.side div:first-child{color:white}
-.feed-head{display:flex;justify-content:space-between;align-items:center}
-.status{color:var(--cyan);font-size:12px}
-.post{
-  background:var(--panel2);padding:20px;
-  border-radius:13px;margin-top:17px;
-}
-.post p{color:var(--muted);font-size:13px;line-height:1.7;margin-top:10px}
-.post-bottom{display:flex;gap:18px;color:var(--muted);font-size:12px;margin-top:16px}
-section{padding:75px 0}
-.section-title{text-align:center;margin-bottom:40px}
-.section-title h2{font-size:34px;margin-bottom:12px}
-.section-title p{color:var(--muted);line-height:1.7}
-.features{display:grid;grid-template-columns:repeat(3,1fr);gap:17px}
-.feature{padding:26px;transition:.2s}
-.feature:hover,.community:hover{transform:translateY(-5px);border-color:#8171f5}
-.icon{
-  width:45px;height:45px;display:grid;place-items:center;
-  border-radius:13px;background:rgba(139,124,255,.13);
-  font-size:22px;margin-bottom:20px;
-}
-.feature h3{font-size:17px;margin-bottom:10px}
-.feature p{font-size:13px;color:var(--muted);line-height:1.8}
-.talk-section{
-  border:1px solid var(--border);border-radius:25px;
-  padding:50px 25px;text-align:center;
-  background:radial-gradient(circle at 50% 0%,rgba(82,217,208,.12),transparent 65%),var(--panel);
-}
-.talk-section h2{font-size:35px;margin:15px 0}
-.talk-section p{color:var(--muted);line-height:1.8;margin-bottom:25px}
-.communities{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
-.community{padding:22px;transition:.2s}
-.community h3{margin:10px 0}
-.community p{font-size:13px;color:var(--muted)}
-.verified{
-  color:#72d9e5;border:1px solid #397e8a;
-  border-radius:30px;padding:3px 8px;font-size:10px;
-}
-.plans{display:grid;grid-template-columns:repeat(2,1fr);gap:16px}
-.plan h3{margin-bottom:12px}
-.plan p{color:var(--muted);font-size:13px;line-height:1.8}
-footer{
-  border-top:1px solid var(--border);
-  padding:35px 0;color:var(--muted);font-size:12px;
-}
-.footer-row{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap}
-.modal{
-  position:fixed;inset:0;background:rgba(0,0,0,.8);
-  z-index:30;display:none;place-items:center;padding:18px;
-}
-.modal.show{display:grid}
-.modal-box{
-  background:#141d2d;border:1px solid var(--border);
-  width:min(410px,100%);border-radius:20px;padding:28px;
-  position:relative;
-}
-.close{position:absolute;right:18px;top:15px;background:none;color:white;border:0;font-size:23px}
-.modal-box h2{margin-bottom:8px}
-.modal-box p{color:var(--muted);font-size:13px;margin-bottom:20px}
-.modal-box input{
-  width:100%;padding:14px;margin-bottom:12px;
-  border:1px solid var(--border);border-radius:10px;
-  background:#0c1422;color:white;outline:none;
-}
-.modal-box input:focus{border-color:var(--accent)}
-.modal-box .btn{width:100%;margin-top:5px}
-#message{font-size:12px;color:var(--cyan);margin-top:12px;line-height:1.6}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:Arial,sans-serif;background:#080d18;color:#fff;min-height:100vh}
+:root{--panel:#111a2b;--border:#26334a;--blue:#637dff;--muted:#9aa9c1}
+button,input{font:inherit}
+button{cursor:pointer;border:0}
+.hidden{display:none!important}
+.auth{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px}
+.auth-card{width:100%;max-width:420px;background:var(--panel);border:1px solid var(--border);border-radius:22px;padding:30px}
+.logo{font-size:29px;font-weight:900;letter-spacing:2px;color:#8294ff}
+.tag{color:var(--muted);margin:10px 0 25px}
+.tabs{display:flex;gap:10px;margin-bottom:20px}
+.tabs button,.nav button{background:#1b2940;color:#dbe3f5;padding:12px;border-radius:10px;flex:1}
+.tabs button.active,.primary{background:var(--blue);color:white}
+input{width:100%;padding:14px;background:#091322;border:1px solid var(--border);border-radius:10px;color:white;margin:8px 0 14px;outline:none}
+.primary{padding:14px;border-radius:10px;font-weight:bold;width:100%}
+.message{color:#a8b9ff;font-size:14px;margin-top:14px;line-height:1.5}
+.app{display:flex;min-height:100vh}
+.sidebar{width:245px;background:#0d1525;border-right:1px solid var(--border);padding:25px 17px;flex-shrink:0}
+.sidebar .logo{margin:0 10px 35px}
+.nav{display:flex;flex-direction:column;gap:9px}
+.nav button{text-align:left;flex:none;padding:14px;background:transparent;color:#b8c5dc}
+.nav button:hover,.nav button.active{background:#1c2a45;color:white}
+.main{flex:1;min-width:0;padding:28px;max-width:1300px;margin:auto;width:100%}
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:30px}
+.top h2{font-size:23px}
+.avatar{width:43px;height:43px;border-radius:50%;background:#354a85;display:grid;place-items:center;font-weight:bold}
+.welcome{background:linear-gradient(120deg,#243b85,#15233f);border:1px solid #4056a0;padding:28px;border-radius:20px;margin-bottom:25px}
+.welcome h1{font-size:28px;margin-bottom:10px}
+.muted{color:var(--muted);line-height:1.6}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:15px;margin:20px 0}
+.card{background:var(--panel);border:1px solid var(--border);border-radius:16px;padding:21px}
+.card h3{margin:12px 0 8px}
+.card .emoji{font-size:27px}
+.section-title{margin:25px 0 15px}
+.person{display:flex;align-items:center;gap:13px;background:var(--panel);border:1px solid var(--border);padding:15px;border-radius:13px;margin:10px 0}
+.person-info{flex:1;min-width:0}
+.person-info p{color:var(--muted);font-size:13px;margin-top:5px;overflow-wrap:anywhere}
+.small-btn{background:#273c79;color:white;padding:10px 14px;border-radius:9px}
+.logout{background:#512d42!important;color:#ffbdcc!important;margin-top:25px}
+.mobile-nav{display:none}
 @media(max-width:750px){
-  nav{display:none}
-  header{height:65px}
-  .logo{font-size:21px}
-  .actions .btn{padding:9px 12px;font-size:12px}
-  .hero{padding:75px 0 50px}
-  .hero h1{letter-spacing:-2px}
-  .preview-content{grid-template-columns:1fr}
-  .side{display:none}
-  .features,.communities{grid-template-columns:1fr}
-  .plans{grid-template-columns:1fr}
-  section{padding:55px 0}
-  .section-title h2{font-size:28px}
-  .talk-section h2{font-size:28px}
+.app{display:block}
+.sidebar{display:none}
+.main{padding:20px 15px 90px}
+.grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+.mobile-nav{display:flex;position:fixed;bottom:0;left:0;right:0;background:#101a2b;border-top:1px solid var(--border);padding:9px;gap:5px;z-index:5}
+.mobile-nav button{flex:1;background:transparent;color:#dce4f6;font-size:11px;padding:9px 2px}
+.welcome h1{font-size:23px}
 }
+@media(max-width:400px){.grid{grid-template-columns:1fr}}
 </style>
 </head>
-
 <body>
-<header>
-  <a class="logo" href="#">CONNECT<span>A.</span></a>
-  <nav>
-    <a href="#home">Home</a>
-    <a href="#features">Features</a>
-    <a href="#communities">Communities</a>
-    <a href="#creators">Creators</a>
-  </nav>
-  <div class="actions">
-    <button class="btn" onclick="openModal('login')">Log in</button>
-    <button class="btn primary" onclick="openModal('signup')">Join free</button>
-  </div>
-</header>
 
-<main>
-<div id="home" class="hero">
-  <div class="container">
-    <span class="tag">A NEW ERA OF SOCIAL CONNECTION</span>
-    <h1>Connection without <span class="gradient">boundaries.</span></h1>
-    <p>
-      No pressure. No barriers. Just real conversations.
-      Discover people, start talking and build meaningful connections
-      with CONNECTA.
-    </p>
-    <div class="hero-buttons">
-      <button class="btn primary" onclick="openModal('signup')">Get Started — It's Free ↗</button>
-      <a href="#features" class="btn">Explore CONNECTA</a>
-    </div>
-    <div class="hero-note">✦ Free to join · Built for everyone · Connect your way</div>
-
-    <div class="preview">
-      <div class="preview-top">
-        <span class="dot"></span><span class="dot"></span><span class="dot"></span>
-      </div>
-      <div class="preview-content">
-        <div class="side">
-          <div>◈ Discover</div>
-          <div>◉ Talk Now</div>
-          <div>◎ Communities</div>
-          <div>◇ Messages</div>
-          <div>◌ Profile</div>
-        </div>
-        <div class="feed">
-          <div class="feed-head">
-            <strong>Your connection space</strong>
-            <span class="status">● ONLINE</span>
-          </div>
-          <div class="post">
-            <strong>Welcome to a new way of connecting.</strong>
-            <p>
-              Meet someone new. Start a conversation.
-              No friend request needed to say hello.
-            </p>
-            <div class="post-bottom">
-              <span>♡ Connect</span><span>◌ Discover</span><span>↗ Share</span>
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
-  </div>
+<div id="authScreen" class="auth">
+<div class="auth-card">
+<div class="logo">CONNECTA.</div>
+<p class="tag">Connect beyond limits. Meet beyond boundaries.</p>
+<div class="tabs">
+<button id="loginTab" class="active" onclick="showAuth('login')">Login</button>
+<button id="signupTab" onclick="showAuth('signup')">Join Free</button>
+</div>
+<div id="nameField" class="hidden">
+<label>Your name</label>
+<input id="name" placeholder="Enter your name">
+</div>
+<label>Email address</label>
+<input id="email" type="email" placeholder="Enter your email">
+<label>Password</label>
+<input id="password" type="password" placeholder="Enter your password">
+<button class="primary" id="authButton" onclick="authenticate()">Login to CONNECTA</button>
+<p id="authMessage" class="message"></p>
+</div>
 </div>
 
-<section id="features">
-  <div class="container">
-    <div class="section-title">
-      <h2>More than just <span class="gradient">social media.</span></h2>
-      <p>A different experience, designed around people.</p>
-    </div>
-    <div class="features">
-      <article class="feature">
-        <div class="icon">◉</div>
-        <h3>Talk Without Limits</h3>
-        <p>Start conversations without having to become friends first. Let meaningful connections happen naturally.</p>
-      </article>
-      <article class="feature">
-        <div class="icon">✧</div>
-        <h3>Smart Discovery</h3>
-        <p>Discover people and communities based on shared interests and conversations.</p>
-      </article>
-      <article class="feature">
-        <div class="icon">◇</div>
-        <h3>Private Messaging</h3>
-        <p>A dedicated space for private conversations and building stronger connections.</p>
-      </article>
-      <article class="feature">
-        <div class="icon">✓</div>
-        <h3>Verified Identity</h3>
-        <p>Eligible users can apply for profile verification and build trust with their audience.</p>
-      </article>
-      <article class="feature">
-        <div class="icon">↗</div>
-        <h3>Creator Opportunities</h3>
-        <p>Future creator monetization opportunities with an application-based system.</p>
-      </article>
-      <article class="feature">
-        <div class="icon">♡</div>
-        <h3>Community First</h3>
-        <p>Find your people, share ideas and grow together in interest-based communities.</p>
-      </article>
-    </div>
-  </div>
+<div id="appScreen" class="app hidden">
+<aside class="sidebar">
+<div class="logo">CONNECTA.</div>
+<div class="nav">
+<button class="active" onclick="showPage('home',this)">⌂ &nbsp; Dashboard</button>
+<button onclick="showPage('people',this)">◎ &nbsp; Find People</button>
+<button onclick="showPage('connections',this)">♧ &nbsp; Connections</button>
+<button onclick="showPage('messages',this)">✉ &nbsp; Messages</button>
+<button onclick="showPage('verification',this)">✓ &nbsp; Verification</button>
+<button onclick="showPage('monetization',this)">◇ &nbsp; Monetization</button>
+<button onclick="showPage('profile',this)">◉ &nbsp; My Profile</button>
+<button class="logout" onclick="logout()">↪ &nbsp; Logout</button>
+</div>
+</aside>
+
+<main class="main">
+<div class="top">
+<div><h2 id="pageHeading">Dashboard</h2><p class="muted">Your world. Your connections.</p></div>
+<div class="avatar" id="avatar">C</div>
+</div>
+
+<section id="homePage">
+<div class="welcome">
+<h1 id="welcomeName">Welcome to CONNECTA!</h1>
+<p>Discover people, share moments and build meaningful connections.</p>
+</div>
+<h2 class="section-title">Explore CONNECTA</h2>
+<div class="grid">
+<div class="card"><div class="emoji">🌍</div><h3>Find People</h3><p class="muted">Discover new people and explore profiles.</p></div>
+<div class="card"><div class="emoji">💬</div><h3>Messages</h3><p class="muted">Your private conversations in one place.</p></div>
+<div class="card"><div class="emoji">🤝</div><h3>Connections</h3><p class="muted">Build meaningful relationships.</p></div>
+<div class="card"><div class="emoji">☑️</div><h3>Get Verified</h3><p class="muted">Apply for a CONNECTA verified badge.</p></div>
+<div class="card"><div class="emoji">💎</div><h3>Creator Program</h3><p class="muted">Explore future earning opportunities.</p></div>
+<div class="card"><div class="emoji">🛡️</div><h3>Safe Community</h3><p class="muted">Help make CONNECTA a safer place.</p></div>
+</div>
 </section>
 
-<section>
-  <div class="container">
-    <div class="talk-section">
-      <span class="tag">MEET · TALK · CONNECT</span>
-      <h2>One conversation can <span class="gradient">change everything.</span></h2>
-      <p>Don't wait for a connection request.<br>Start with a simple hello.</p>
-      <button class="btn primary" onclick="openModal('signup')">Start Your Journey ↗</button>
-    </div>
-  </div>
+<section id="peoplePage" class="hidden">
+<h2 class="section-title">Discover People</h2>
+<p class="muted">Explore members who have joined CONNECTA.</p>
+<div id="peopleList"></div>
 </section>
 
-<section id="communities">
-  <div class="container">
-    <div class="section-title">
-      <h2>Find your <span class="gradient">community.</span></h2>
-      <p>Different interests. Different people. One CONNECTA.</p>
-    </div>
-    <div class="communities">
-      <article class="community"><div class="icon">🎮</div><h3>Gaming Zone</h3><p>Meet gamers and share your passion.</p></article>
-      <article class="community"><div class="icon">🎨</div><h3>Creative Minds</h3><p>Ideas, art and creative inspiration.</p></article>
-      <article class="community"><div class="icon">🌍</div><h3>Open World</h3><p>Explore conversations from everywhere.</p></article>
-    </div>
-  </div>
+<section id="connectionsPage" class="hidden">
+<h2 class="section-title">My Connections</h2>
+<p class="muted">Your connections will appear here when the connection system is activated.</p>
 </section>
 
-<section id="creators">
-  <div class="container">
-    <div class="section-title">
-      <h2>Built for people. <span class="gradient">Open to creators.</span></h2>
-      <p>New opportunities designed for a growing community.</p>
-    </div>
-    <div class="plans">
-      <article class="plan">
-        <span class="verified">VERIFICATION</span>
-        <h3>Verified Profile</h3>
-        <p>Users will be able to apply for a verified badge, subject to eligibility and review.</p>
-      </article>
-      <article class="plan">
-        <span class="verified">CREATOR PROGRAM</span>
-        <h3>Creator Monetization</h3>
-        <p>Eligible creators can apply for future monetization opportunities under CONNECTA policies.</p>
-      </article>
-    </div>
-  </div>
+<section id="messagesPage" class="hidden">
+<h2 class="section-title">Messages</h2>
+<p class="muted">Your private chat experience is coming next. The messaging backend still needs to be connected.</p>
+</section>
+
+<section id="verificationPage" class="hidden">
+<h2 class="section-title">Verification</h2>
+<div class="card">
+<div class="emoji">☑️</div>
+<h3>CONNECTA Verified</h3>
+<p class="muted">Verification applications will be available after identity review and verification rules are implemented.</p>
+</div>
+</section>
+
+<section id="monetizationPage" class="hidden">
+<h2 class="section-title">Creator Monetization</h2>
+<div class="card">
+<div class="emoji">💎</div>
+<h3>Creator Program</h3>
+<p class="muted">Creator monetization is planned. Eligibility, payment and review systems are not active yet.</p>
+</div>
+</section>
+
+<section id="profilePage" class="hidden">
+<h2 class="section-title">My Profile</h2>
+<div class="card">
+<div class="avatar" id="profileAvatar">C</div>
+<h3 id="profileName">Member</h3>
+<p class="muted" id="profileEmail"></p>
+<p class="muted" style="margin-top:12px">CONNECTA Member</p>
+</div>
 </section>
 </main>
 
-<footer>
-  <div class="container footer-row">
-    <div><strong class="logo">CONNECT<span>A.</span></strong><p style="margin-top:10px">Connect beyond limits.</p></div>
-    <div>© 2026 CONNECTA. All rights reserved.</div>
-    <div>Made for meaningful connections.</div>
-  </div>
-</footer>
-
-<div class="modal" id="authModal" onclick="if(event.target===this)closeModal()">
-  <div class="modal-box">
-    <button class="close" onclick="closeModal()">×</button>
-    <h2 id="modalTitle">Join CONNECTA</h2>
-    <p id="modalDescription">Create your account and start connecting.</p>
-    <form id="authForm">
-      <input id="nameField" type="text" placeholder="Your name" autocomplete="name">
-      <input id="emailField" type="email" placeholder="Email address" required autocomplete="email">
-      <input id="passwordField" type="password" placeholder="Password (minimum 8 characters)" minlength="8" required autocomplete="new-password">
-      <button class="btn primary" id="submitButton" type="submit">Create account</button>
-    </form>
-    <div id="message" role="status" aria-live="polite"></div>
-  </div>
+<div class="mobile-nav">
+<button onclick="mobilePage('home')">⌂<br>Home</button>
+<button onclick="mobilePage('people')">◎<br>People</button>
+<button onclick="mobilePage('connections')">♧<br>Connect</button>
+<button onclick="mobilePage('messages')">✉<br>Chats</button>
+<button onclick="mobilePage('profile')">◉<br>Profile</button>
 </div>
-
-<!-- Supabase library -->
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</div>
 
 <script>
 const SUPABASE_URL = "https://oopjkeqsnkacbddyzkrx.supabase.co";
-
 const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im9vcGprZXFzbmthY2JkZHl6a3J4Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc1ODA3MDQsImV4cCI6MjExMzE1NjcwNH0.4s0wfZqphZdhKzl5B3o4GtTCOhoxqpY4-sQK3gSmIzc";
 
-const supabaseClient = window.supabase.createClient(
-  SUPABASE_URL,
-  SUPABASE_ANON_KEY
-);
+const client = window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY);
+let authMode = "login";
+let currentUser = null;
 
-let authMode = "signup";
-
-function openModal(mode) {
-  authMode = mode;
-
-  document.getElementById("authModal").classList.add("show");
-
-  document.getElementById("modalTitle").textContent =
-    mode === "signup" ? "Join CONNECTA" : "Welcome back";
-
-  document.getElementById("modalDescription").textContent =
-    mode === "signup"
-      ? "Create your account and start connecting."
-      : "Log in to your CONNECTA account.";
-
-  document.getElementById("nameField").style.display =
-    mode === "signup" ? "block" : "none";
-
-  document.getElementById("nameField").required =
-    mode === "signup";
-
-  document.getElementById("submitButton").textContent =
-    mode === "signup" ? "Create account" : "Log in";
-
-  document.getElementById("passwordField").autocomplete =
-    mode === "signup" ? "new-password" : "current-password";
-
-  document.getElementById("message").textContent = "";
+function showAuth(mode){
+ authMode=mode;
+ document.getElementById("nameField").classList.toggle("hidden",mode!=="signup");
+ document.getElementById("loginTab").classList.toggle("active",mode==="login");
+ document.getElementById("signupTab").classList.toggle("active",mode==="signup");
+ document.getElementById("authButton").textContent=mode==="login"?"Login to CONNECTA":"Create Free Account";
+ document.getElementById("authMessage").textContent="";
 }
 
-function closeModal() {
-  document.getElementById("authModal").classList.remove("show");
+async function authenticate(){
+ const email=document.getElementById("email").value.trim();
+ const password=document.getElementById("password").value;
+ const name=document.getElementById("name").value.trim();
+ const msg=document.getElementById("authMessage");
+ const btn=document.getElementById("authButton");
+
+ if(!email||!password){msg.textContent="Please enter your email and password.";return;}
+ if(authMode==="signup"&&!name){msg.textContent="Please enter your name.";return;}
+
+ btn.disabled=true;
+ btn.textContent="Please wait...";
+ msg.textContent="";
+
+ try{
+  let result;
+  if(authMode==="signup"){
+   result=await client.auth.signUp({
+    email,password,
+    options:{data:{display_name:name}}
+   });
+   if(result.error) throw result.error;
+   if(!result.data.session){
+    msg.textContent="Account created! Please check your email and verify your account, then log in.";
+   }else{
+    await openDashboard(result.data.user);
+   }
+  }else{
+   result=await client.auth.signInWithPassword({email,password});
+   if(result.error) throw result.error;
+   await openDashboard(result.data.user);
+  }
+ }catch(error){
+  msg.textContent=error.message||"Something went wrong.";
+ }finally{
+  btn.disabled=false;
+  btn.textContent=authMode==="login"?"Login to CONNECTA":"Create Free Account";
+ }
 }
 
-document.getElementById("authForm").addEventListener("submit", async function(e) {
-  e.preventDefault();
+async function openDashboard(user){
+ if(!user)return;
+ currentUser=user;
+ const displayName=user.user_metadata?.display_name||user.email?.split("@")[0]||"Member";
+ document.getElementById("authScreen").classList.add("hidden");
+ document.getElementById("appScreen").classList.remove("hidden");
+ document.getElementById("welcomeName").textContent="Welcome, "+displayName+"!";
+ document.getElementById("profileName").textContent=displayName;
+ document.getElementById("profileEmail").textContent=user.email||"";
+ document.getElementById("avatar").textContent=displayName.charAt(0).toUpperCase();
+ document.getElementById("profileAvatar").textContent=displayName.charAt(0).toUpperCase();
+ showPage("home");
+}
 
-  const name = document.getElementById("nameField").value.trim();
-  const email = document.getElementById("emailField").value.trim();
-  const password = document.getElementById("passwordField").value;
+async function loadPeople(){
+ const list=document.getElementById("peopleList");
+ list.innerHTML='<p class="muted">Loading members...</p>';
+ const {data,error}=await client.from("profiles")
+  .select("id, display_name")
+  .neq("id",currentUser.id)
+  .limit(30);
 
-  const message = document.getElementById("message");
-  const button = document.getElementById("submitButton");
+ if(error){
+  list.innerHTML='<p class="muted">Could not load members. Database access or profile settings may need adjustment.</p>';
+  return;
+ }
+ if(!data||data.length===0){
+  list.innerHTML='<p class="muted">No other members found yet. Invite someone to join CONNECTA!</p>';
+  return;
+ }
+ list.innerHTML="";
+ data.forEach(person=>{
+  const item=document.createElement("div");
+  item.className="person";
+  const avatar=document.createElement("div");
+  avatar.className="avatar";
+  avatar.textContent=(person.display_name||"M").charAt(0).toUpperCase();
+  const info=document.createElement("div");
+  info.className="person-info";
+  const title=document.createElement("strong");
+  title.textContent=person.display_name||"CONNECTA Member";
+  const subtitle=document.createElement("p");
+  subtitle.textContent="CONNECTA Member";
+  info.append(title,subtitle);
+  item.append(avatar,info);
+  list.append(item);
+ });
+}
 
-  if (authMode === "signup" && !name) {
-    message.textContent = "Please enter your name.";
-    return;
-  }
+function showPage(page,button){
+ const pages=["home","people","connections","messages","verification","monetization","profile"];
+ pages.forEach(p=>document.getElementById(p+"Page").classList.toggle("hidden",p!==page));
+ document.getElementById("pageHeading").textContent=page.charAt(0).toUpperCase()+page.slice(1);
+ document.querySelectorAll(".nav button").forEach(b=>b.classList.remove("active"));
+ if(button)button.classList.add("active");
+ if(page==="people")loadPeople();
+}
 
-  message.textContent = "Please wait...";
-  button.disabled = true;
+function mobilePage(page){showPage(page);}
 
-  try {
-    if (authMode === "signup") {
-      const { data, error } = await supabaseClient.auth.signUp({
-        email: email,
-        password: password,
-        options: {
-          data: {
-            display_name: name
-          }
-        }
-      });
+async function logout(){
+ const {error}=await client.auth.signOut({scope:"local"});
+ if(error){alert(error.message);return;}
+ currentUser=null;
+ document.getElementById("appScreen").classList.add("hidden");
+ document.getElementById("authScreen").classList.remove("hidden");
+ showAuth("login");
+}
 
-      if (error) throw error;
-
-      if (data.session) {
-        message.textContent =
-          "Your CONNECTA account has been created successfully!";
-      } else {
-        message.textContent =
-          "Registration successful! Please check your email and confirm your account before logging in.";
-      }
-
-    } else {
-      const { data, error } = await supabaseClient.auth.signInWithPassword({
-        email: email,
-        password: password
-      });
-
-      if (error) throw error;
-
-      message.textContent =
-        "Welcome to CONNECTA! You are now logged in.";
-    }
-
-  } catch (error) {
-    message.textContent =
-      error.message || "Something went wrong. Please try again.";
-  } finally {
-    button.disabled = false;
-  }
-});
+async function startApp(){
+ const {data,error}=await client.auth.getSession();
+ if(error){console.error(error);return;}
+ if(data.session)await openDashboard(data.session.user);
+}
+startApp();
 </script>
-
 </body>
-          </html>
+</html>
