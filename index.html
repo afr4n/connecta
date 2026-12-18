@@ -259,9 +259,11 @@ async function loadPeople(){
   list.innerHTML='<p class="muted">Could not load members. Database access or profile settings may need adjustment.</p>';
   return;
  }
- if(!data||data.length===0){
-  list.innerHTML='<p class="muted">No other members found yet. Invite someone to join CONNECTA!</p>';
+ if(error){
+  list.innerHTML = '<p class="muted">Database Error: ' + error.message + '</p>';
+  console.error("CONNECTA Profile Error:", error);
   return;
+
  }
  list.innerHTML="";
  data.forEach(person=>{
