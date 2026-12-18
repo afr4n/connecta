@@ -1,431 +1,107 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>CONNECTA | Admin Panel</title>
+<title>CONNECTA Admin</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
-*{box-sizing:border-box}
-body{margin:0;background:#080e1c;color:#eef3ff;font-family:Arial,sans-serif}
-button,input,textarea{font:inherit}
-button{border:0;border-radius:9px;padding:11px 16px;background:#657fff;color:white;font-weight:bold;cursor:pointer}
-input,textarea{width:100%;padding:13px;background:#0a1426;border:1px solid #293853;border-radius:9px;color:white;margin:8px 0 16px}
-textarea{min-height:90px}
-.wrap{max-width:1150px;margin:auto;padding:20px}
-.card{background:#111c30;border:1px solid #293853;border-radius:15px;padding:18px;margin-bottom:15px}
-.hidden{display:none!important}
-.logo{font-size:23px;font-weight:900;letter-spacing:2px}
-.logo span{color:#718cff}
-.muted{color:#91a1bb;font-size:13px}
-.login{max-width:410px;margin:12vh auto}
-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:25px;gap:10px}
-.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
-.stat strong{display:block;font-size:28px;margin-top:12px}
-.tabs{display:flex;gap:8px;overflow:auto;margin:20px 0}
-.tabs button{background:#1b2941;white-space:nowrap}
-.tabs button.active{background:#657fff}
-.page{display:none}.page.active{display:block}
-.item{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:13px 0;border-bottom:1px solid #293853}
-.item:last-child{border:0}
-.item small{display:block;color:#91a1bb;margin-top:5px;word-break:break-all}
-.secondary{background:#293853}
-.danger{background:#a83950}
-.success{background:#138466}
-.actions{display:flex;gap:7px;flex-wrap:wrap}
-label{color:#aab7ce;font-size:13px}
-.notice{padding:12px;background:#253653;border-radius:9px;margin:12px 0;display:none}
-.status{color:#45d8a4}
-@media(max-width:700px){
-.wrap{padding:12px}.stats{grid-template-columns:repeat(2,1fr)}
-.stat strong{font-size:23px}header{align-items:flex-start}
-}
+*{box-sizing:border-box}body{margin:0;background:#080e1c;color:#eef3ff;font:15px Arial,sans-serif}
+.wrap{max-width:1100px;margin:auto;padding:18px}button{border:0;border-radius:9px;padding:11px 15px;background:#687fff;color:white;font-weight:bold}
+input,textarea{width:100%;padding:12px;margin:8px 0 15px;background:#0b1629;color:white;border:1px solid #2b3a55;border-radius:9px}
+.card{background:#111d31;border:1px solid #293953;border-radius:14px;padding:17px;margin:12px 0}
+.hidden{display:none!important}.login{max-width:420px;margin:12vh auto}.muted{color:#91a1ba;font-size:13px}
+header{display:flex;justify-content:space-between;align-items:center;gap:10px}.logo{font-size:22px;font-weight:900;letter-spacing:2px}.logo span{color:#718cff}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.stats strong{display:block;font-size:27px;margin-top:10px}
+.tabs{display:flex;gap:7px;overflow:auto;margin:20px 0}.tabs button{white-space:nowrap;background:#25344e}.tabs button.active{background:#687fff}
+.page{display:none}.page.active{display:block}.item{padding:12px 0;border-bottom:1px solid #293953;display:flex;justify-content:space-between;align-items:center;gap:10px}
+.item:last-child{border:0}.item small{display:block;color:#91a1ba;margin-top:5px;word-break:break-all}
+.secondary{background:#293953}.danger{background:#a63d52}.success{background:#147b60}.notice{padding:12px;background:#263953;border-radius:9px;margin:10px 0;display:none}
+@media(max-width:600px){.wrap{padding:12px}.stats{grid-template-columns:repeat(2,1fr)}header{align-items:flex-start}}
 </style>
 </head>
-<body>
-<div class="wrap">
-
-<div id="loginBox" class="card login">
-  <div class="logo">CONNECTA<span>.</span></div>
-  <p class="muted">SUPER ADMIN CONTROL CENTER</p>
-  <h2>Admin Login</h2>
-  <div id="loginNotice" class="notice"></div>
-  <form id="loginForm">
-    <label>Email address</label>
-    <input id="email" type="email" required placeholder="Your CONNECTA email">
-    <label>Password</label>
-    <input id="password" type="password" required placeholder="Your password">
-    <button style="width:100%">Login to Admin Panel</button>
-  </form>
-  <p class="muted">Use your existing CONNECTA account.</p>
+<body><div class="wrap">
+<div id="login" class="card login">
+ <div class="logo">CONNECTA<span>.</span></div><p class="muted">SUPER ADMIN CONTROL CENTER</p>
+ <h2>Admin Login</h2><div id="loginMsg" class="notice"></div>
+ <form id="loginForm">
+  <label>Email</label><input id="email" type="email" required placeholder="Your CONNECTA email">
+  <label>Password</label><input id="password" type="password" required placeholder="Your password">
+  <button style="width:100%">Login</button>
+ </form><p class="muted">Use your existing CONNECTA account.</p>
 </div>
-
-<div id="adminApp" class="hidden">
-<header>
-  <div>
-    <div class="logo">CONNECTA<span>.</span> ADMIN</div>
-    <div class="muted">Platform Management System</div>
-  </div>
-  <button class="secondary" id="logout">Logout</button>
-</header>
-
-<div id="appNotice" class="notice"></div>
-
+<div id="app" class="hidden">
+<header><div><div class="logo">CONNECTA<span>.</span> ADMIN</div><div class="muted">Super Admin Dashboard</div></div><button class="secondary" id="logout">Logout</button></header>
+<div id="msg" class="notice"></div>
 <div class="stats">
-  <div class="card stat">Total Members<strong id="memberCount">—</strong></div>
-  <div class="card stat">Guests Online<strong id="guestOnline">—</strong></div>
-  <div class="card stat">Guest Visits<strong id="guestTotal">—</strong></div>
-  <div class="card stat">Admin Status<strong class="status" style="font-size:18px">SUPER ADMIN</strong></div>
+ <div class="card">Total Members<strong id="membersCount">—</strong></div>
+ <div class="card">Guests Online<strong id="guestsOnline">—</strong></div>
+ <div class="card">Guest Visits<strong id="guestsTotal">—</strong></div>
 </div>
-
 <div class="tabs">
-  <button class="active" data-page="overview">Overview</button>
-  <button data-page="members">Members</button>
-  <button data-page="announcements">Announcements</button>
-  <button data-page="features">Features</button>
-  <button data-page="settings">Settings</button>
-  <button data-page="logs">Activity Logs</button>
+ <button class="active" data-tab="home">Overview</button><button data-tab="members">Members</button><button data-tab="ann">Announcements</button><button data-tab="features">Features</button><button data-tab="settings">Settings</button><button data-tab="logs">Logs</button>
 </div>
-
-<section id="overview" class="page active">
-  <div class="card">
-    <h2>Welcome to CONNECTA Admin</h2>
-    <p class="muted">Manage your platform from this control center.</p>
-    <p id="adminIdentity" class="status"></p>
-    <button onclick="refreshAll()">Refresh Dashboard</button>
-  </div>
-  <div class="card">
-    <h3>Platform Overview</h3>
-    <p class="muted">Your admin access is verified against the Supabase database.</p>
-  </div>
+<section id="home" class="page active card"><h2>Welcome to CONNECTA</h2><p class="muted">Your platform control center.</p><p id="identity"></p><button id="refresh">Refresh Dashboard</button></section>
+<section id="members" class="page card"><h2>Members</h2><input id="search" placeholder="Search by name or ID"><div id="memberList">Loading...</div></section>
+<section id="ann" class="page">
+ <div class="card"><h2>Create Announcement</h2><label>Title</label><input id="annTitle" placeholder="Announcement title"><label>Message</label><textarea id="annBody" placeholder="Write announcement"></textarea><label><input id="annPublish" type="checkbox" checked style="width:auto"> Publish immediately</label><br><button id="annCreate">Save Announcement</button></div>
+ <div class="card"><h3>Existing Announcements</h3><div id="annList">Loading...</div></div>
 </section>
-
-<section id="members" class="page">
-  <div class="card">
-    <h2>Members</h2>
-    <input id="memberSearch" placeholder="Search members by name or ID">
-    <div id="memberList">Loading...</div>
-  </div>
-</section>
-
-<section id="announcements" class="page">
-  <div class="card">
-    <h2>Create Announcement</h2>
-    <label>Title</label>
-    <input id="announcementTitle" placeholder="Announcement title">
-    <label>Message</label>
-    <textarea id="announcementBody" placeholder="Write announcement..."></textarea>
-    <label><input type="checkbox" id="publish" checked style="width:auto"> Publish now</label>
-    <br><button id="createAnnouncement">Save Announcement</button>
-  </div>
-  <div class="card">
-    <h3>Announcements</h3>
-    <div id="announcementList">Loading...</div>
-  </div>
-</section>
-
 <section id="features" class="page">
-  <div class="card">
-    <h2>Feature Control</h2>
-    <p class="muted">Create switches for features. The main website must also read these switches for them to affect visitors.</p>
-    <label>Feature key</label>
-    <input id="featureKey" placeholder="example: guest_chat">
-    <label>Status</label>
-    <select id="featureStatus" style="width:100%;padding:12px;background:#0a1426;color:white;border:1px solid #293853;border-radius:9px;margin:8px 0 16px">
-      <option value="true">Enabled</option>
-      <option value="false">Disabled</option>
-    </select>
-    <button id="createFeature">Add Feature</button>
-  </div>
-  <div class="card">
-    <h3>Existing Features</h3>
-    <div id="featureList">Loading...</div>
-  </div>
+ <div class="card"><h2>Feature Control</h2><p class="muted">The public website must read these switches for them to affect visitors.</p><label>Feature key</label><input id="featureKey" placeholder="guest_chat"><label>Status</label><select id="featureEnabled" style="width:100%;padding:12px;background:#0b1629;color:white;border:1px solid #293953;border-radius:9px"><option value="true">Enabled</option><option value="false">Disabled</option></select><br><br><button id="featureAdd">Add Feature</button></div>
+ <div class="card"><h3>Existing Features</h3><div id="featureList">Loading...</div></div>
 </section>
-
-<section id="settings" class="page">
-  <div class="card">
-    <h2>Website Settings</h2>
-    <p class="muted">Maintenance mode is saved in Supabase. The public website must be connected to this setting before it can show a maintenance screen.</p>
-    <label><input type="checkbox" id="maintenance" style="width:auto"> Enable Maintenance Mode</label>
-    <br><br><button id="saveSettings">Save Settings</button>
-  </div>
-</section>
-
-<section id="logs" class="page">
-  <div class="card">
-    <h2>Admin Activity Logs</h2>
-    <div id="logList">Loading...</div>
-  </div>
-</section>
-</div>
-</div>
-
+<section id="settings" class="page card"><h2>Site Settings</h2><p class="muted">Maintenance mode is saved here. The main website must also be connected to enforce it.</p><label><input id="maintenance" type="checkbox" style="width:auto"> Enable Maintenance Mode</label><br><br><button id="saveSettings">Save Settings</button></section>
+<section id="logs" class="page card"><h2>Admin Activity Logs</h2><div id="logList">Loading...</div></section>
+</div></div>
 <script>
-const SUPABASE_URL="https://oopjkeqsnkacbddyzkrx.supabase.co";
-const SUPABASE_KEY="sb_publishable_KB4n3kHma5Oj8muQQItyWg__BYdbwR8";
-const ADMIN_UID="226b71cd-13d6-459f-b96a-db4f8953020d";
-
-const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
-let adminUser=null;
-let allMembers=[];
-
-function el(id){return document.getElementById(id)}
-function safe(v){
- return String(v??"").replace(/[&<>"']/g,c=>({
- "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
- }[c]));
+const URL="https://oopjkeqsnkacbddyzkrx.supabase.co";
+const KEY="sb_publishable_KB4n3kHma5Oj8muQQItyWg__BYdbwR8";
+const ADMIN="226b71cd-13d6-459f-b96a-db4f8953020d";
+const db=window.supabase.createClient(URL,KEY);let user=null,cache=[];
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+function note(t,login=false){const n=$(login?"loginMsg":"msg");n.textContent=t;n.style.display="block"}
+function showApp(on){$("login").classList.toggle("hidden",on);$("app").classList.toggle("hidden",!on)}
+async function verify(){
+ const {data,error}=await db.auth.getUser();if(error||!data.user){showApp(false);return false}
+ if(data.user.id!==ADMIN){await db.auth.signOut();showApp(false);note("Access denied: this is not the designated Super Admin account.",true);return false}
+ const {data:row,error:e}=await db.from("connecta_admins").select("role").eq("user_id",data.user.id).maybeSingle();
+ if(e||row?.role!=="super_admin"){showApp(false);note("Admin verification failed. Check the admin SQL setup.",true);return false}
+ user=data.user;showApp(true);$("identity").textContent="Signed in: "+(user.email||"Super Admin");return true
 }
-function notify(text){
- el("appNotice").textContent=text;
- el("appNotice").style.display="block";
+async function log(action,details={}){if(!user)return;const {error}=await db.from("connecta_admin_logs").insert({admin_id:user.id,action,details});if(error)console.warn(error.message)}
+async function refresh(){await Promise.all([members(),guestStats(),announcements(),features(),settings(),logs()])}
+async function members(){
+ $("memberList").textContent="Loading...";
+ const {data,error}=await db.from("profiles").select("*").order("display_name").limit(500);
+ if(error){$("memberList").textContent=error.message;return}
+ cache=data||[];$("membersCount").textContent=cache.length;renderMembers()
 }
-function loginMessage(text){
- el("loginNotice").textContent=text;
- el("loginNotice").style.display="block";
+function renderMembers(){const q=$("search").value.toLowerCase();const a=cache.filter(x=>String(x.display_name||"").toLowerCase().includes(q)||String(x.id||"").toLowerCase().includes(q));
+ $("memberList").innerHTML=a.length?a.map(x=>`<div class="item"><div><b>${esc(x.display_name||"Member")}</b><small>${esc(x.id)}</small><small>${esc(x.bio||"")}</small></div></div>`).join(""):"No members found."}
+async function guestStats(){const {data,error}=await db.rpc("connecta_guest_stats");$("guestsOnline").textContent=error?"—":data?.online_guests??data?.online??"—";$("guestsTotal").textContent=error?"—":data?.total_guests??data?.total??"—"}
+async function announcements(){
+ const {data,error}=await db.from("connecta_announcements").select("*").order("created_at",{ascending:false});
+ if(error){$("annList").textContent=error.message;return}
+ $("annList").innerHTML=data?.length?data.map(a=>`<div class="item"><div><b>${esc(a.title)}</b><small>${esc(a.body)}</small><small>${a.is_published?"Published":"Draft"}</small></div><div><button class="secondary" onclick="toggleAnn(${Number(a.id)},${!a.is_published})">${a.is_published?"Unpublish":"Publish"}</button> <button class="danger" onclick="deleteAnn(${Number(a.id)})">Delete</button></div></div>`).join(""):"No announcements yet."
 }
-function showLogin(){
- el("loginBox").classList.remove("hidden");
- el("adminApp").classList.add("hidden");
+async function toggleAnn(id,published){const {error}=await db.from("connecta_announcements").update({is_published:published}).eq("id",id);if(error){note(error.message);return}await log("announcement_status_changed",{id,published});announcements()}
+async function deleteAnn(id){if(!confirm("Delete announcement?"))return;const {error}=await db.from("connecta_announcements").delete().eq("id",id);if(error){note(error.message);return}await log("announcement_deleted",{id});announcements()}
+async function features(){
+ const {data,error}=await db.from("connecta_feature_flags").select("*").order("feature_key");
+ if(error){$("featureList").textContent=error.message;return}
+ $("featureList").innerHTML=data?.length?data.map(f=>`<div class="item"><div><b>${esc(f.feature_key)}</b><small>${f.enabled?"Enabled":"Disabled"}</small></div><button class="${f.enabled?"danger":"success"}" onclick="toggleFeature('${esc(f.feature_key)}',${!f.enabled})">${f.enabled?"Disable":"Enable"}</button></div>`).join(""):"No features yet."
 }
-function showApp(){
- el("loginBox").classList.add("hidden");
- el("adminApp").classList.remove("hidden");
-}
-
-async function checkAdmin(){
- const {data:{user},error}=await db.auth.getUser();
- if(error||!user){showLogin();return false;}
-
- if(user.id!==ADMIN_UID){
-   await db.auth.signOut();
-   showLogin();
-   loginMessage("Access denied. This account is not the Super Admin.");
-   return false;
- }
-
- const {data,error:adminError}=await db
-   .from("connecta_admins")
-   .select("user_id,role")
-   .eq("user_id",user.id)
-   .maybeSingle();
-
- if(adminError||!data||data.role!=="super_admin"){
-   showLogin();
-   loginMessage("Admin verification failed. Check the admin SQL setup.");
-   return false;
- }
-
- adminUser=user;
- showApp();
- el("adminIdentity").textContent="Logged in: "+(user.email||"Super Admin");
- return true;
-}
-
-async function writeLog(action,details={}){
- if(!adminUser)return;
- const {error}=await db.from("connecta_admin_logs").insert({
-   admin_id:adminUser.id,action,details
- });
- if(error)console.warn("Activity log:",error.message);
-}
-
-async function refreshAll(){
- await Promise.all([
-  loadMembers(),loadGuestStats(),loadAnnouncements(),
-  loadFeatures(),loadSettings(),loadLogs()
- ]);
-}
-
-async function loadMembers(){
- el("memberList").textContent="Loading members...";
- const {data,error}=await db.from("profiles").select("*")
-   .order("display_name",{ascending:true}).limit(500);
- if(error){el("memberList").textContent=error.message;return;}
- allMembers=data||[];
- el("memberCount").textContent=allMembers.length;
- renderMembers();
-}
-
-function renderMembers(){
- const q=el("memberSearch").value.toLowerCase();
- const list=allMembers.filter(m=>
-  String(m.display_name||"").toLowerCase().includes(q)||
-  String(m.id||"").toLowerCase().includes(q)
- );
- el("memberList").innerHTML=list.length?list.map(m=>`
-  <div class="item">
-   <div><b>${safe(m.display_name||"CONNECTA Member")}</b>
-   <small>${safe(m.id)}</small>
-   <small>${safe(m.bio||"")}</small></div>
-   <span class="status">Member</span>
-  </div>`).join(""):"No members found.";
-}
-
-async function loadGuestStats(){
- const {data,error}=await db.rpc("connecta_guest_stats");
- if(error){
-  el("guestOnline").textContent="—";
-  el("guestTotal").textContent="—";
-  return;
- }
- el("guestOnline").textContent=data?.online_guests??data?.online??"—";
- el("guestTotal").textContent=data?.total_guests??data?.total??"—";
-}
-
-async function loadAnnouncements(){
- const box=el("announcementList");
- const {data,error}=await db.from("connecta_announcements")
-  .select("*").order("created_at",{ascending:false});
- if(error){box.textContent=error.message;return;}
-
- box.innerHTML=data?.length?data.map(a=>`
-  <div class="item">
-   <div><b>${safe(a.title)}</b>
-   <small>${safe(a.body)}</small>
-   <small>${a.is_published?"Published":"Draft"}</small></div>
-   <div class="actions">
-    <button class="secondary" onclick="changeAnnouncement(${Number(a.id)},${!a.is_published})">${a.is_published?"Unpublish":"Publish"}</button>
-    <button class="danger" onclick="removeAnnouncement(${Number(a.id)})">Delete</button>
-   </div>
-  </div>`).join(""):"No announcements yet.";
-}
-
-async function changeAnnouncement(id,published){
- const {error}=await db.from("connecta_announcements")
-  .update({is_published:published}).eq("id",id);
- if(error){notify(error.message);return;}
- await writeLog("announcement_status_changed",{id,published});
- loadAnnouncements();
-}
-
-async function removeAnnouncement(id){
- if(!confirm("Delete this announcement?"))return;
- const {error}=await db.from("connecta_announcements").delete().eq("id",id);
- if(error){notify(error.message);return;}
- await writeLog("announcement_deleted",{id});
- loadAnnouncements();
-}
-
-async function loadFeatures(){
- const box=el("featureList");
- const {data,error}=await db.from("connecta_feature_flags")
-  .select("*").order("feature_key");
- if(error){box.textContent=error.message;return;}
-
- box.innerHTML=data?.length?data.map(f=>`
-  <div class="item">
-   <div><b>${safe(f.feature_key)}</b>
-   <small>${f.enabled?"Enabled":"Disabled"}</small></div>
-   <button class="${f.enabled?"danger":"success"}"
-    onclick="changeFeature('${safe(f.feature_key)}',${!f.enabled})">
-    ${f.enabled?"Disable":"Enable"}
-   </button>
-  </div>`).join(""):"No features created.";
-}
-
-async function changeFeature(key,enabled){
- const {error}=await db.from("connecta_feature_flags")
-  .update({enabled}).eq("feature_key",key);
- if(error){notify(error.message);return;}
- await writeLog("feature_status_changed",{key,enabled});
- loadFeatures();
-}
-
-async function loadSettings(){
- const {data,error}=await db.from("connecta_site_settings")
-  .select("*").eq("setting_key","maintenance_mode").maybeSingle();
- if(error){console.warn(error.message);return;}
- el("maintenance").checked=
-  data?.setting_value===true||data?.setting_value?.enabled===true;
-}
-
-async function loadLogs(){
- const box=el("logList");
- const {data,error}=await db.from("connecta_admin_logs")
-  .select("*").order("created_at",{ascending:false}).limit(50);
- if(error){box.textContent=error.message;return;}
- box.innerHTML=data?.length?data.map(l=>`
-  <div class="item"><div><b>${safe(l.action)}</b>
-  <small>${safe(JSON.stringify(l.details||{}))}</small>
-  <small>${safe(l.created_at)}</small></div></div>
- `).join(""):"No activity yet.";
-}
-
-el("loginForm").addEventListener("submit",async e=>{
- e.preventDefault();
- const {error}=await db.auth.signInWithPassword({
-  email:el("email").value.trim(),
-  password:el("password").value
- });
- if(error){loginMessage(error.message);return;}
- if(await checkAdmin())await refreshAll();
-});
-
-el("logout").onclick=async()=>{
- await db.auth.signOut();
- adminUser=null;
- showLogin();
-};
-
-el("memberSearch").addEventListener("input",renderMembers);
-
-document.querySelectorAll("[data-page]").forEach(btn=>{
- btn.onclick=()=>{
-  document.querySelectorAll("[data-page]").forEach(b=>b.classList.remove("active"));
-  document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));
-  btn.classList.add("active");
-  el(btn.dataset.page).classList.add("active");
- };
-});
-
-el("createAnnouncement").onclick=async()=>{
- const title=el("announcementTitle").value.trim();
- const body=el("announcementBody").value.trim();
- if(!title||!body){notify("Please enter title and message.");return;}
- const published=el("publish").checked;
- const {error}=await db.from("connecta_announcements").insert({
-  title,body,is_published:published
- });
- if(error){notify(error.message);return;}
- el("announcementTitle").value="";
- el("announcementBody").value="";
- await writeLog("announcement_created",{title,published});
- notify("Announcement saved.");
- loadAnnouncements();
-};
-
-el("createFeature").onclick=async()=>{
- const key=el("featureKey").value.trim().toLowerCase()
-  .replace(/[^a-z0-9_]/g,"_");
- if(!key){notify("Enter a feature key.");return;}
- const enabled=el("featureStatus").value==="true";
- const {error}=await db.from("connecta_feature_flags")
-  .upsert({feature_key:key,enabled},{onConflict:"feature_key"});
- if(error){notify(error.message);return;}
- el("featureKey").value="";
- await writeLog("feature_created",{key,enabled});
- loadFeatures();
-};
-
-el("saveSettings").onclick=async()=>{
- const enabled=el("maintenance").checked;
- const {error}=await db.from("connecta_site_settings").upsert({
-  setting_key:"maintenance_mode",
-  setting_value:enabled,
-  updated_at:new Date().toISOString()
- },{onConflict:"setting_key"});
- if(error){notify(error.message);return;}
- await writeLog("maintenance_mode_changed",{enabled});
- notify("Settings saved. Public website connection is still required.");
-};
-
-async function start(){
- if(await checkAdmin())await refreshAll();
-}
-start();
-</script>
-</body>
-</html>
-
+async function toggleFeature(key,enabled){const {error}=await db.from("connecta_feature_flags").update({enabled}).eq("feature_key",key);if(error){note(error.message);return}await log("feature_status_changed",{key,enabled});features()}
+async function settings(){const {data,error}=await db.from("connecta_site_settings").select("*").eq("setting_key","maintenance_mode").maybeSingle();if(!error)$("maintenance").checked=data?.setting_value===true||data?.setting_value?.enabled===true}
+async function logs(){const {data,error}=await db.from("connecta_admin_logs").select("*").order("created_at",{ascending:false}).limit(50);if(error){$("logList").textContent=error.message;return}$("logList").innerHTML=data?.length?data.map(x=>`<div class="item"><div><b>${esc(x.action)}</b><small>${esc(JSON.stringify(x.details||{}))}</small><small>${esc(x.created_at)}</small></div></div>`).join(""):"No logs yet."}
+$("loginForm").onsubmit=async e=>{e.preventDefault();const {error}=await db.auth.signInWithPassword({email:$("email").value.trim(),password:$("password").value});if(error){note(error.message,true);return}if(await verify())await refresh()}
+$("logout").onclick=async()=>{await db.auth.signOut();user=null;showApp(false)}
+$("refresh").onclick=refresh;$("search").oninput=renderMembers;
+document.querySelectorAll("[data-tab]").forEach(b=>b.onclick=()=>{document.querySelectorAll("[data-tab]").forEach(x=>x.classList.remove("active"));document.querySelectorAll(".page").forEach(x=>x.classList.remove("active"));b.classList.add("active");$(b.dataset.tab).classList.add("active")});
+$("annCreate").onclick=async()=>{const title=$("annTitle").value.trim(),body=$("annBody").value.trim();if(!title||!body){note("Enter title and message.");return}const published=$("annPublish").checked;const {error}=await db.from("connecta_announcements").insert({title,body,is_published:published});if(error){note(error.message);return}$("annTitle").value="";$("annBody").value="";await log("announcement_created",{title,published});note("Announcement saved.");announcements()}
+$("featureAdd").onclick=async()=>{const key=$("featureKey").value.trim().toLowerCase().replace(/[^a-z0-9_]/g,"_");if(!key){note("Enter a feature key.");return}const enabled=$("featureEnabled").value==="true";const {error}=await db.from("connecta_feature_flags").upsert({feature_key:key,enabled},{onConflict:"feature_key"});if(error){note(error.message);return}$("featureKey").value="";await log("feature_created",{key,enabled});features()}
+$("saveSettings").onclick=async()=>{const enabled=$("maintenance").checked;const {error}=await db.from("connecta_site_settings").upsert({setting_key:"maintenance_mode",setting_value:enabled,updated_at:new Date().toISOString()},{onConflict:"setting_key"});if(error){note(error.message);return}await log("maintenance_mode_changed",{enabled});note("Saved. The public website still needs to read this setting.")};
+(async()=>{if(await verify())await refresh()})();
+</script></body></html>
