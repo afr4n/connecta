@@ -1,107 +1,284 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>CONNECTA Admin</title>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#080d19">
+<title>CONNECTA — Admin Console</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
-*{box-sizing:border-box}body{margin:0;background:#080e1c;color:#eef3ff;font:15px Arial,sans-serif}
-.wrap{max-width:1100px;margin:auto;padding:18px}button{border:0;border-radius:9px;padding:11px 15px;background:#687fff;color:white;font-weight:bold}
-input,textarea{width:100%;padding:12px;margin:8px 0 15px;background:#0b1629;color:white;border:1px solid #2b3a55;border-radius:9px}
-.card{background:#111d31;border:1px solid #293953;border-radius:14px;padding:17px;margin:12px 0}
-.hidden{display:none!important}.login{max-width:420px;margin:12vh auto}.muted{color:#91a1ba;font-size:13px}
-header{display:flex;justify-content:space-between;align-items:center;gap:10px}.logo{font-size:22px;font-weight:900;letter-spacing:2px}.logo span{color:#718cff}
-.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.stats strong{display:block;font-size:27px;margin-top:10px}
-.tabs{display:flex;gap:7px;overflow:auto;margin:20px 0}.tabs button{white-space:nowrap;background:#25344e}.tabs button.active{background:#687fff}
-.page{display:none}.page.active{display:block}.item{padding:12px 0;border-bottom:1px solid #293953;display:flex;justify-content:space-between;align-items:center;gap:10px}
-.item:last-child{border:0}.item small{display:block;color:#91a1ba;margin-top:5px;word-break:break-all}
-.secondary{background:#293953}.danger{background:#a63d52}.success{background:#147b60}.notice{padding:12px;background:#263953;border-radius:9px;margin:10px 0;display:none}
-@media(max-width:600px){.wrap{padding:12px}.stats{grid-template-columns:repeat(2,1fr)}header{align-items:flex-start}}
+:root{--bg:#080d19;--panel:#101a2b;--panel2:#142137;--line:#263650;--text:#edf4ff;--muted:#91a2bd;--blue:#6c8cff;--cyan:#53d6df;--red:#ff6b7a;--green:#55d6a0}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top,#142441 0,#080d19 55%);color:var(--text);font:15px/1.5 Inter,system-ui,-apple-system,Segoe UI,sans-serif;min-height:100vh}
+button,input,textarea,select{font:inherit}button{cursor:pointer;border:0;border-radius:12px;padding:11px 15px;background:linear-gradient(135deg,var(--blue),#8c69e8);color:white;font-weight:700}button.secondary{background:#1c2a40;border:1px solid var(--line);color:var(--text)}button.danger{background:#542532;border:1px solid #87414d}button:disabled{opacity:.5;cursor:not-allowed}
+input,textarea,select{width:100%;background:#091321;color:var(--text);border:1px solid var(--line);border-radius:11px;padding:12px;outline:none}input:focus,textarea:focus,select:focus{border-color:var(--blue)}textarea{min-height:90px;resize:vertical}label{display:block;color:var(--muted);font-size:13px;margin:12px 0 6px}
+a{color:#9bb4ff}.hidden{display:none!important}.muted{color:var(--muted)}.small{font-size:12px}.wrap{max-width:1200px;margin:auto;padding:22px}.brand{display:flex;align-items:center;gap:12px;font-weight:900;letter-spacing:2px}.logo{width:42px;height:42px;border-radius:14px;background:linear-gradient(135deg,var(--blue),var(--cyan));display:grid;place-items:center;color:#08101c;font-size:21px}
+.login-wrap{min-height:100vh;display:grid;place-items:center;padding:20px}.login{width:min(440px,100%);background:#101a2bf2;border:1px solid var(--line);border-radius:24px;padding:28px;box-shadow:0 24px 80px #0008}.login h1{font-size:26px;margin:22px 0 4px}.login button{width:100%;margin-top:18px}.error{color:#ff9aa5;min-height:22px;margin-top:12px;font-size:13px}
+.top{display:flex;align-items:center;justify-content:space-between;gap:15px;padding:10px 0 22px}.topright{display:flex;align-items:center;gap:12px}.pill{font-size:11px;padding:5px 9px;border-radius:99px;background:#173c3b;color:#75e8c0;border:1px solid #28645c}
+.layout{display:grid;grid-template-columns:220px 1fr;gap:20px}.side,.panel,.stat{background:#101a2beF;border:1px solid var(--line);border-radius:18px}.side{padding:12px;height:max-content;position:sticky;top:12px}.nav{width:100%;display:flex;gap:10px;align-items:center;text-align:left;background:transparent;color:var(--muted);padding:12px;margin:3px 0}.nav.active,.nav:hover{background:#1a2b45;color:white}.main{min-width:0}.page{display:none}.page.active{display:block}.pagehead{margin:2px 0 18px}.pagehead h1{margin:0;font-size:25px}.pagehead p{margin:5px 0;color:var(--muted)}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:13px;margin-bottom:18px}.stat{padding:17px}.stat .n{font-size:27px;font-weight:850;margin-top:7px}.stat .k{color:var(--muted);font-size:13px}.panel{padding:18px;margin-bottom:16px}.panel h3{margin:0 0 12px}.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}.formrow{display:flex;gap:10px;align-items:end}.formrow>*{flex:1}.tablewrap{overflow:auto}table{width:100%;border-collapse:collapse;min-width:560px}th,td{text-align:left;padding:11px;border-bottom:1px solid var(--line);font-size:13px;vertical-align:top}th{color:var(--muted);font-weight:600}.tag{display:inline-block;padding:4px 8px;border-radius:99px;background:#1d2e47;color:#b8caff;font-size:11px}.rowactions{display:flex;gap:7px;flex-wrap:wrap}.rowactions button{padding:7px 10px;font-size:12px}.notice{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#1b2d47;border:1px solid #405a7d;padding:12px 18px;border-radius:12px;z-index:9;max-width:90%;box-shadow:0 10px 35px #0008}.toolbar{display:flex;justify-content:space-between;gap:12px;align-items:center;margin-bottom:12px}.toolbar input{max-width:300px}.empty{color:var(--muted);padding:18px;text-align:center}.hint{background:#17263b;border:1px solid var(--line);border-radius:12px;padding:12px;color:var(--muted);font-size:13px;margin-top:12px}
+@media(max-width:850px){.layout{grid-template-columns:1fr}.side{position:static;display:flex;overflow:auto;gap:5px}.nav{white-space:nowrap;width:auto;flex:0 0 auto}.stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:520px){.wrap{padding:14px}.top{align-items:flex-start}.topright{flex-direction:column;align-items:flex-end}.grid2{grid-template-columns:1fr}.formrow{display:block}.formrow button{width:100%;margin-top:9px}.stats{gap:9px}.stat{padding:13px}.stat .n{font-size:23px}.panel{padding:14px}.side{margin-bottom:2px}.nav{padding:10px;font-size:13px}}
 </style>
 </head>
-<body><div class="wrap">
-<div id="login" class="card login">
- <div class="logo">CONNECTA<span>.</span></div><p class="muted">SUPER ADMIN CONTROL CENTER</p>
- <h2>Admin Login</h2><div id="loginMsg" class="notice"></div>
- <form id="loginForm">
-  <label>Email</label><input id="email" type="email" required placeholder="Your CONNECTA email">
-  <label>Password</label><input id="password" type="password" required placeholder="Your password">
-  <button style="width:100%">Login</button>
- </form><p class="muted">Use your existing CONNECTA account.</p>
-</div>
-<div id="app" class="hidden">
-<header><div><div class="logo">CONNECTA<span>.</span> ADMIN</div><div class="muted">Super Admin Dashboard</div></div><button class="secondary" id="logout">Logout</button></header>
-<div id="msg" class="notice"></div>
-<div class="stats">
- <div class="card">Total Members<strong id="membersCount">—</strong></div>
- <div class="card">Guests Online<strong id="guestsOnline">—</strong></div>
- <div class="card">Guest Visits<strong id="guestsTotal">—</strong></div>
-</div>
-<div class="tabs">
- <button class="active" data-tab="home">Overview</button><button data-tab="members">Members</button><button data-tab="ann">Announcements</button><button data-tab="features">Features</button><button data-tab="settings">Settings</button><button data-tab="logs">Logs</button>
-</div>
-<section id="home" class="page active card"><h2>Welcome to CONNECTA</h2><p class="muted">Your platform control center.</p><p id="identity"></p><button id="refresh">Refresh Dashboard</button></section>
-<section id="members" class="page card"><h2>Members</h2><input id="search" placeholder="Search by name or ID"><div id="memberList">Loading...</div></section>
-<section id="ann" class="page">
- <div class="card"><h2>Create Announcement</h2><label>Title</label><input id="annTitle" placeholder="Announcement title"><label>Message</label><textarea id="annBody" placeholder="Write announcement"></textarea><label><input id="annPublish" type="checkbox" checked style="width:auto"> Publish immediately</label><br><button id="annCreate">Save Announcement</button></div>
- <div class="card"><h3>Existing Announcements</h3><div id="annList">Loading...</div></div>
+<body>
+<section id="loginView" class="login-wrap">
+ <div class="login">
+  <div class="brand"><div class="logo">C</div><div>CONNECTA <div class="small muted" style="letter-spacing:3px">ADMIN CONSOLE</div></div></div>
+  <h1>Welcome back</h1><div class="muted">Sign in with your authorized Super Admin account.</div>
+  <form id="loginForm">
+   <label for="email">Admin email</label><input id="email" type="email" autocomplete="username" placeholder="you@example.com" required>
+   <label for="password">Password</label><input id="password" type="password" autocomplete="current-password" placeholder="Your password" required>
+   <button id="loginBtn" type="submit">Sign in securely</button>
+  </form>
+  <div id="loginMsg" class="error" role="alert"></div>
+  <div class="hint">Only the configured Super Admin account can enter this panel. This page never asks for or stores your password.</div>
+ </div>
 </section>
-<section id="features" class="page">
- <div class="card"><h2>Feature Control</h2><p class="muted">The public website must read these switches for them to affect visitors.</p><label>Feature key</label><input id="featureKey" placeholder="guest_chat"><label>Status</label><select id="featureEnabled" style="width:100%;padding:12px;background:#0b1629;color:white;border:1px solid #293953;border-radius:9px"><option value="true">Enabled</option><option value="false">Disabled</option></select><br><br><button id="featureAdd">Add Feature</button></div>
- <div class="card"><h3>Existing Features</h3><div id="featureList">Loading...</div></div>
-</section>
-<section id="settings" class="page card"><h2>Site Settings</h2><p class="muted">Maintenance mode is saved here. The main website must also be connected to enforce it.</p><label><input id="maintenance" type="checkbox" style="width:auto"> Enable Maintenance Mode</label><br><br><button id="saveSettings">Save Settings</button></section>
-<section id="logs" class="page card"><h2>Admin Activity Logs</h2><div id="logList">Loading...</div></section>
-</div></div>
+
+<div id="appView" class="hidden">
+ <div class="wrap">
+  <header class="top">
+   <div class="brand"><div class="logo">C</div><div>CONNECTA <div class="small muted" style="letter-spacing:3px">CONTROL CENTER</div></div></div>
+   <div class="topright"><span class="pill">SUPER ADMIN</span><span id="adminEmail" class="small muted"></span><button class="secondary" id="logoutBtn">Log out</button></div>
+  </header>
+  <div class="layout">
+   <aside class="side">
+    <button class="nav active" data-page="overview">◫ Overview</button>
+    <button class="nav" data-page="users">♙ Members</button>
+    <button class="nav" data-page="announcements">▤ Announcements</button>
+    <button class="nav" data-page="features">⚙ Feature controls</button>
+    <button class="nav" data-page="settings">☷ Site settings</button>
+    <button class="nav" data-page="logs">◷ Activity log</button>
+   </aside>
+   <main class="main">
+    <section id="overview" class="page active">
+     <div class="pagehead"><h1>Overview</h1><p>Your CONNECTA platform at a glance.</p></div>
+     <div class="stats">
+      <div class="stat"><div class="k">Registered members</div><div class="n" id="memberCount">—</div></div>
+      <div class="stat"><div class="k">Guests online</div><div class="n" id="guestOnline">—</div></div>
+      <div class="stat"><div class="k">Total guest visits</div><div class="n" id="guestTotal">—</div></div>
+      <div class="stat"><div class="k">Published notices</div><div class="n" id="noticeCount">—</div></div>
+     </div>
+     <div class="panel"><div class="toolbar"><h3>Platform status</h3><button class="secondary" id="refreshBtn">Refresh data</button></div><div id="overviewStatus" class="muted">Loading…</div></div>
+     <div class="panel"><h3>Admin quick notes</h3><p class="muted">Use Feature controls to switch features on or off, Announcements to publish a notice, and Site settings to update public site information. Changes are saved to your Supabase database.</p></div>
+    </section>
+
+    <section id="users" class="page">
+     <div class="pagehead"><h1>Members</h1><p>View registered CONNECTA profiles. Account deletion or suspension is not enabled in this client-only panel.</p></div>
+     <div class="panel"><div class="toolbar"><h3>Member directory</h3><input id="userSearch" placeholder="Search name or email…" /></div><div class="tablewrap"><table><thead><tr><th>Display name</th><th>Bio</th><th>Interests</th><th>Joined / ID</th></tr></thead><tbody id="usersBody"><tr><td colspan="4" class="empty">Loading members…</td></tr></tbody></table></div></div>
+    </section>
+
+    <section id="announcements" class="page">
+     <div class="pagehead"><h1>Announcements</h1><p>Create and publish notices for CONNECTA users.</p></div>
+     <div class="panel"><h3 id="announcementFormTitle">Create announcement</h3><form id="announcementForm">
+      <input type="hidden" id="announcementId"><label>Title</label><input id="announcementTitle" maxlength="120" required placeholder="What's new?">
+      <label>Message</label><textarea id="announcementBody" required placeholder="Write your announcement…"></textarea>
+      <div class="formrow" style="margin-top:12px"><button type="submit">Save announcement</button><button type="button" class="secondary" id="cancelAnnouncement">Clear form</button></div>
+     </form></div>
+     <div class="panel"><h3>All announcements</h3><div class="tablewrap"><table><thead><tr><th>Title</th><th>Status</th><th>Created</th><th>Actions</th></tr></thead><tbody id="announcementsBody"><tr><td colspan="4" class="empty">Loading…</td></tr></tbody></table></div></div>
+    </section>
+
+    <section id="features" class="page">
+     <div class="pagehead"><h1>Feature controls</h1><p>Manage feature flags stored in Supabase.</p></div>
+     <div class="panel"><h3>Add feature flag</h3><form id="featureForm"><div class="grid2"><div><label>Feature key</label><input id="featureKey" required maxlength="80" placeholder="e.g. guest_chat"></div><div><label>Initial state</label><select id="featureEnabled"><option value="true">Enabled</option><option value="false">Disabled</option></select></div></div><button style="margin-top:13px" type="submit">Save feature</button></form><div class="hint">Use short keys such as guest_chat, profile_visits, direct_messages. Your website code must read these flags for a switch to affect the actual feature.</div></div>
+     <div class="panel"><h3>Current feature flags</h3><div class="tablewrap"><table><thead><tr><th>Feature</th><th>State</th><th>Updated</th><th>Action</th></tr></thead><tbody id="featuresBody"><tr><td colspan="4" class="empty">Loading…</td></tr></tbody></table></div></div>
+    </section>
+
+    <section id="settings" class="page">
+     <div class="pagehead"><h1>Site settings</h1><p>Store public configuration values as JSON.</p></div>
+     <div class="panel"><h3>Add or update setting</h3><form id="settingForm"><label>Setting key</label><input id="settingKey" maxlength="100" required placeholder="e.g. support_email"><label>Value (plain text or valid JSON)</label><textarea id="settingValue" required placeholder="your@email.com"></textarea><button style="margin-top:12px" type="submit">Save setting</button></form><div class="hint">Example: key <b>support_email</b>, value <b>"your@email.com"</b>. Keep JSON strings inside double quotes.</div></div>
+     <div class="panel"><h3>Saved settings</h3><div class="tablewrap"><table><thead><tr><th>Key</th><th>Value</th><th>Updated</th><th>Action</th></tr></thead><tbody id="settingsBody"><tr><td colspan="4" class="empty">Loading…</td></tr></tbody></table></div></div>
+    </section>
+
+    <section id="logs" class="page">
+     <div class="pagehead"><h1>Activity log</h1><p>Recent actions performed from this admin panel.</p></div>
+     <div class="panel"><div class="toolbar"><h3>Latest activity</h3><button class="secondary" id="logsRefresh">Refresh</button></div><div class="tablewrap"><table><thead><tr><th>Action</th><th>Details</th><th>Time</th></tr></thead><tbody id="logsBody"><tr><td colspan="3" class="empty">Loading…</td></tr></tbody></table></div></div>
+    </section>
+   </main>
+  </div>
+ </div>
+</div>
+<div id="toast" class="notice hidden" role="status"></div>
+
 <script>
-const URL="https://oopjkeqsnkacbddyzkrx.supabase.co";
-const KEY="sb_publishable_KB4n3kHma5Oj8muQQItyWg__BYdbwR8";
-const ADMIN="226b71cd-13d6-459f-b96a-db4f8953020d";
-const db=window.supabase.createClient(URL,KEY);let user=null,cache=[];
-const $=id=>document.getElementById(id);
-const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-function note(t,login=false){const n=$(login?"loginMsg":"msg");n.textContent=t;n.style.display="block"}
-function showApp(on){$("login").classList.toggle("hidden",on);$("app").classList.toggle("hidden",!on)}
-async function verify(){
- const {data,error}=await db.auth.getUser();if(error||!data.user){showApp(false);return false}
- if(data.user.id!==ADMIN){await db.auth.signOut();showApp(false);note("Access denied: this is not the designated Super Admin account.",true);return false}
- const {data:row,error:e}=await db.from("connecta_admins").select("role").eq("user_id",data.user.id).maybeSingle();
- if(e||row?.role!=="super_admin"){showApp(false);note("Admin verification failed. Check the admin SQL setup.",true);return false}
- user=data.user;showApp(true);$("identity").textContent="Signed in: "+(user.email||"Super Admin");return true
+(() => {
+'use strict';
+const SUPABASE_URL = 'https://oopjkeqsnkacbddyzkrx.supabase.co';
+const SUPABASE_KEY = 'sb_publishable_KB4n3kHma5Oj8muQQItyWg__BYdbwR8';
+const ADMIN_UID = '226b71cd-13d6-459f-b96a-db4f8953020d';
+const $ = id => document.getElementById(id);
+const client = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+let currentAdmin = null;
+let membersCache = [];
+
+function escapeHTML(value) {
+ return String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 }
-async function log(action,details={}){if(!user)return;const {error}=await db.from("connecta_admin_logs").insert({admin_id:user.id,action,details});if(error)console.warn(error.message)}
-async function refresh(){await Promise.all([members(),guestStats(),announcements(),features(),settings(),logs()])}
-async function members(){
- $("memberList").textContent="Loading...";
- const {data,error}=await db.from("profiles").select("*").order("display_name").limit(500);
- if(error){$("memberList").textContent=error.message;return}
- cache=data||[];$("membersCount").textContent=cache.length;renderMembers()
+function toast(message) {
+ $('toast').textContent = message;
+ $('toast').classList.remove('hidden');
+ clearTimeout(toast.timer);
+ toast.timer = setTimeout(() => $('toast').classList.add('hidden'), 3200);
 }
-function renderMembers(){const q=$("search").value.toLowerCase();const a=cache.filter(x=>String(x.display_name||"").toLowerCase().includes(q)||String(x.id||"").toLowerCase().includes(q));
- $("memberList").innerHTML=a.length?a.map(x=>`<div class="item"><div><b>${esc(x.display_name||"Member")}</b><small>${esc(x.id)}</small><small>${esc(x.bio||"")}</small></div></div>`).join(""):"No members found."}
-async function guestStats(){const {data,error}=await db.rpc("connecta_guest_stats");$("guestsOnline").textContent=error?"—":data?.online_guests??data?.online??"—";$("guestsTotal").textContent=error?"—":data?.total_guests??data?.total??"—"}
-async function announcements(){
- const {data,error}=await db.from("connecta_announcements").select("*").order("created_at",{ascending:false});
- if(error){$("annList").textContent=error.message;return}
- $("annList").innerHTML=data?.length?data.map(a=>`<div class="item"><div><b>${esc(a.title)}</b><small>${esc(a.body)}</small><small>${a.is_published?"Published":"Draft"}</small></div><div><button class="secondary" onclick="toggleAnn(${Number(a.id)},${!a.is_published})">${a.is_published?"Unpublish":"Publish"}</button> <button class="danger" onclick="deleteAnn(${Number(a.id)})">Delete</button></div></div>`).join(""):"No announcements yet."
+function showLogin(message='') {
+ $('appView').classList.add('hidden');
+ $('loginView').classList.remove('hidden');
+ $('loginMsg').textContent = message;
 }
-async function toggleAnn(id,published){const {error}=await db.from("connecta_announcements").update({is_published:published}).eq("id",id);if(error){note(error.message);return}await log("announcement_status_changed",{id,published});announcements()}
-async function deleteAnn(id){if(!confirm("Delete announcement?"))return;const {error}=await db.from("connecta_announcements").delete().eq("id",id);if(error){note(error.message);return}await log("announcement_deleted",{id});announcements()}
-async function features(){
- const {data,error}=await db.from("connecta_feature_flags").select("*").order("feature_key");
- if(error){$("featureList").textContent=error.message;return}
- $("featureList").innerHTML=data?.length?data.map(f=>`<div class="item"><div><b>${esc(f.feature_key)}</b><small>${f.enabled?"Enabled":"Disabled"}</small></div><button class="${f.enabled?"danger":"success"}" onclick="toggleFeature('${esc(f.feature_key)}',${!f.enabled})">${f.enabled?"Disable":"Enable"}</button></div>`).join(""):"No features yet."
+function showApp() {
+ $('loginView').classList.add('hidden');
+ $('appView').classList.remove('hidden');
 }
-async function toggleFeature(key,enabled){const {error}=await db.from("connecta_feature_flags").update({enabled}).eq("feature_key",key);if(error){note(error.message);return}await log("feature_status_changed",{key,enabled});features()}
-async function settings(){const {data,error}=await db.from("connecta_site_settings").select("*").eq("setting_key","maintenance_mode").maybeSingle();if(!error)$("maintenance").checked=data?.setting_value===true||data?.setting_value?.enabled===true}
-async function logs(){const {data,error}=await db.from("connecta_admin_logs").select("*").order("created_at",{ascending:false}).limit(50);if(error){$("logList").textContent=error.message;return}$("logList").innerHTML=data?.length?data.map(x=>`<div class="item"><div><b>${esc(x.action)}</b><small>${esc(JSON.stringify(x.details||{}))}</small><small>${esc(x.created_at)}</small></div></div>`).join(""):"No logs yet."}
-$("loginForm").onsubmit=async e=>{e.preventDefault();const {error}=await db.auth.signInWithPassword({email:$("email").value.trim(),password:$("password").value});if(error){note(error.message,true);return}if(await verify())await refresh()}
-$("logout").onclick=async()=>{await db.auth.signOut();user=null;showApp(false)}
-$("refresh").onclick=refresh;$("search").oninput=renderMembers;
-document.querySelectorAll("[data-tab]").forEach(b=>b.onclick=()=>{document.querySelectorAll("[data-tab]").forEach(x=>x.classList.remove("active"));document.querySelectorAll(".page").forEach(x=>x.classList.remove("active"));b.classList.add("active");$(b.dataset.tab).classList.add("active")});
-$("annCreate").onclick=async()=>{const title=$("annTitle").value.trim(),body=$("annBody").value.trim();if(!title||!body){note("Enter title and message.");return}const published=$("annPublish").checked;const {error}=await db.from("connecta_announcements").insert({title,body,is_published:published});if(error){note(error.message);return}$("annTitle").value="";$("annBody").value="";await log("announcement_created",{title,published});note("Announcement saved.");announcements()}
-$("featureAdd").onclick=async()=>{const key=$("featureKey").value.trim().toLowerCase().replace(/[^a-z0-9_]/g,"_");if(!key){note("Enter a feature key.");return}const enabled=$("featureEnabled").value==="true";const {error}=await db.from("connecta_feature_flags").upsert({feature_key:key,enabled},{onConflict:"feature_key"});if(error){note(error.message);return}$("featureKey").value="";await log("feature_created",{key,enabled});features()}
-$("saveSettings").onclick=async()=>{const enabled=$("maintenance").checked;const {error}=await db.from("connecta_site_settings").upsert({setting_key:"maintenance_mode",setting_value:enabled,updated_at:new Date().toISOString()},{onConflict:"setting_key"});if(error){note(error.message);return}await log("maintenance_mode_changed",{enabled});note("Saved. The public website still needs to read this setting.")};
-(async()=>{if(await verify())await refresh()})();
-</script></body></html>
+function setPage(name) {
+ document.querySelectorAll('.page').forEach(p => p.classList.toggle('active', p.id === name));
+ document.querySelectorAll('.nav').forEach(b => b.classList.toggle('active', b.dataset.page === name));
+ if(name === 'users') loadMembers();
+ if(name === 'announcements') loadAnnouncements();
+ if(name === 'features') loadFeatures();
+ if(name === 'settings') loadSettings();
+ if(name === 'logs') loadLogs();
+}
+document.querySelectorAll('.nav').forEach(b => b.addEventListener('click', () => setPage(b.dataset.page)));
+
+async function checkAdmin() {
+ const {data:{user}, error:userError} = await client.auth.getUser();
+ if(userError || !user) { showLogin(userError?.message || 'Please sign in.'); return; }
+ if(user.id !== ADMIN_UID) {
+  await client.auth.signOut();
+  showLogin('Access denied. This account is not the configured Super Admin.');
+  return;
+ }
+ const {data, error} = await client.rpc('connecta_is_admin');
+ if(error || data !== true) {
+  showLogin(error ? 'Admin verification failed: ' + error.message : 'Admin permission not found. Check the admin SQL setup.');
+  return;
+ }
+ currentAdmin = user;
+ $('adminEmail').textContent = user.email || '';
+ showApp();
+ await refreshAll();
+}
+$('loginForm').addEventListener('submit', async e => {
+ e.preventDefault();
+ const btn = $('loginBtn');
+ btn.disabled = true; btn.textContent = 'Signing in…'; $('loginMsg').textContent = '';
+ try {
+  const {error} = await client.auth.signInWithPassword({email:$('email').value.trim(), password:$('password').value});
+  if(error) { $('loginMsg').textContent = error.message; return; }
+  await checkAdmin();
+ } catch(err) { $('loginMsg').textContent = err.message || 'Login failed.'; }
+ finally { btn.disabled = false; btn.textContent = 'Sign in securely'; }
+});
+$('logoutBtn').addEventListener('click', async () => { await client.auth.signOut(); currentAdmin=null; showLogin('You have been signed out.'); });
+client.auth.onAuthStateChange((event) => {
+ if(event === 'SIGNED_OUT') showLogin();
+});
+async function queryOrThrow(query) {
+ const {data,error} = await query;
+ if(error) throw error;
+ return data;
+}
+async function logAction(action, details={}) {
+ try { await client.from('connecta_admin_logs').insert({admin_id:currentAdmin?.id, action, details}); }
+ catch(e) { console.warn('Could not write admin log', e); }
+}
+async function refreshAll() {
+ $('overviewStatus').textContent = 'Updating dashboard…';
+ const results = await Promise.allSettled([
+  client.from('profiles').select('id',{count:'exact',head:true}),
+  client.rpc('connecta_guest_stats'),
+  client.from('connecta_announcements').select('id',{count:'exact',head:true}).eq('is_published',true)
+ ]);
+ $('memberCount').textContent = results[0].status==='fulfilled' && !results[0].value.error ? (results[0].value.count ?? '—') : '—';
+ let guest = results[1].status==='fulfilled' ? results[1].value.data : null;
+ if(guest && Array.isArray(guest)) guest=guest[0]||{};
+ $('guestOnline').textContent = guest?.online_guests ?? '—';
+ $('guestTotal').textContent = guest?.total_guests ?? '—';
+ $('noticeCount').textContent = results[2].status==='fulfilled' && !results[2].value.error ? (results[2].value.count ?? '—') : '—';
+ const problems = results.filter(r => r.status==='rejected' || (r.status==='fulfilled' && r.value.error));
+ $('overviewStatus').textContent = problems.length ? 'Some data could not be loaded. Open the related section and check its permissions/table setup.' : 'Connected to Supabase. Dashboard data refreshed.';
+}
+$('refreshBtn').addEventListener('click', refreshAll);
+
+async function loadMembers() {
+ const body=$('usersBody'); body.innerHTML='<tr><td colspan="4" class="empty">Loading members…</td></tr>';
+ try {
+  membersCache=await queryOrThrow(client.from('profiles').select('id,display_name,bio,interests,created_at').order('created_at',{ascending:false}).limit(300));
+  renderMembers();
+ } catch(e) { body.innerHTML=`<tr><td colspan="4" class="empty">${escapeHTML(e.message)}</td></tr>`; }
+}
+function renderMembers() {
+ const term=$('userSearch').value.toLowerCase();
+ const rows=membersCache.filter(u => [u.display_name,u.bio,Array.isArray(u.interests)?u.interests.join(' '):u.interests,u.id].join(' ').toLowerCase().includes(term));
+ $('usersBody').innerHTML=rows.length?rows.map(u=>`<tr><td><b>${escapeHTML(u.display_name||'Unnamed')}</b><div class="small muted">${escapeHTML(u.id)}</div></td><td>${escapeHTML(u.bio||'—')}</td><td>${escapeHTML(Array.isArray(u.interests)?u.interests.join(', '):(u.interests||'—'))}</td><td>${u.created_at?escapeHTML(new Date(u.created_at).toLocaleDateString()):'—'}</td></tr>`).join(''):'<tr><td colspan="4" class="empty">No members found.</td></tr>';
+}
+$('userSearch').addEventListener('input',renderMembers);
+
+async function loadAnnouncements() {
+ const body=$('announcementsBody'); body.innerHTML='<tr><td colspan="4" class="empty">Loading…</td></tr>';
+ try {
+  const rows=await queryOrThrow(client.from('connecta_announcements').select('*').order('created_at',{ascending:false}));
+  body.innerHTML=rows.length?rows.map(a=>`<tr><td><b>${escapeHTML(a.title)}</b><div class="small muted">${escapeHTML(a.body)}</div></td><td><span class="tag">${a.is_published?'Published':'Draft'}</span></td><td>${escapeHTML(new Date(a.created_at).toLocaleString())}</td><td><div class="rowactions"><button class="secondary" data-edit-ann="${a.id}">Edit</button><button class="secondary" data-toggle-ann="${a.id}" data-pub="${a.is_published}">${a.is_published?'Unpublish':'Publish'}</button><button class="danger" data-del-ann="${a.id}">Delete</button></div></td></tr>`).join(''):'<tr><td colspan="4" class="empty">No announcements yet.</td></tr>';
+  body.querySelectorAll('[data-edit-ann]').forEach(b=>b.onclick=()=>{const a=rows.find(x=>String(x.id)===b.dataset.editAnn);$('announcementId').value=a.id;$('announcementTitle').value=a.title;$('announcementBody').value=a.body;$('announcementFormTitle').textContent='Edit announcement';window.scrollTo({top:0,behavior:'smooth'});});
+  body.querySelectorAll('[data-toggle-ann]').forEach(b=>b.onclick=async()=>{try{await queryOrThrow(client.from('connecta_announcements').update({is_published:b.dataset.pub!=='true'}).eq('id',b.dataset.toggleAnn));await logAction('announcement_visibility',{id:b.dataset.toggleAnn});toast('Announcement status updated');await loadAnnouncements();await refreshAll();}catch(e){toast(e.message);}});
+  body.querySelectorAll('[data-del-ann]').forEach(b=>b.onclick=async()=>{if(!confirm('Delete this announcement?'))return;try{await queryOrThrow(client.from('connecta_announcements').delete().eq('id',b.dataset.delAnn));await logAction('announcement_deleted',{id:b.dataset.delAnn});toast('Announcement deleted');await loadAnnouncements();await refreshAll();}catch(e){toast(e.message);}});
+ } catch(e) { body.innerHTML=`<tr><td colspan="4" class="empty">${escapeHTML(e.message)}</td></tr>`; }
+}
+function clearAnnouncement(){$('announcementId').value='';$('announcementTitle').value='';$('announcementBody').value='';$('announcementFormTitle').textContent='Create announcement';}
+$('cancelAnnouncement').onclick=clearAnnouncement;
+$('announcementForm').addEventListener('submit',async e=>{
+ e.preventDefault();
+ const id=$('announcementId').value;
+ const payload={title:$('announcementTitle').value.trim(),body:$('announcementBody').value.trim()};
+ try {
+  if(id) await queryOrThrow(client.from('connecta_announcements').update(payload).eq('id',id));
+  else await queryOrThrow(client.from('connecta_announcements').insert({...payload,is_published:false}));
+  await logAction(id?'announcement_updated':'announcement_created',{title:payload.title});
+  clearAnnouncement();toast('Announcement saved as draft');await loadAnnouncements();await refreshAll();
+ } catch(err){toast(err.message);}
+});
+
+async function loadFeatures(){
+ const body=$('featuresBody');body.innerHTML='<tr><td colspan="4" class="empty">Loading…</td></tr>';
+ try{
+  const rows=await queryOrThrow(client.from('connecta_feature_flags').select('*').order('feature_key'));
+  body.innerHTML=rows.length?rows.map(f=>`<tr><td><b>${escapeHTML(f.feature_key)}</b></td><td><span class="tag">${f.enabled?'Enabled':'Disabled'}</span></td><td>${f.updated_at?escapeHTML(new Date(f.updated_at).toLocaleString()):'—'}</td><td><button class="secondary" data-feature="${escapeHTML(f.feature_key)}" data-state="${f.enabled}">${f.enabled?'Turn off':'Turn on'}</button></td></tr>`).join(''):'<tr><td colspan="4" class="empty">No feature flags configured.</td></tr>';
+  body.querySelectorAll('[data-feature]').forEach(b=>b.onclick=async()=>{try{const enabled=b.dataset.state!=='true';await queryOrThrow(client.from('connecta_feature_flags').update({enabled,updated_at:new Date().toISOString()}).eq('feature_key',b.dataset.feature));await logAction('feature_toggled',{key:b.dataset.feature,enabled});toast('Feature updated');loadFeatures();}catch(e){toast(e.message);}});
+ }catch(e){body.innerHTML=`<tr><td colspan="4" class="empty">${escapeHTML(e.message)}</td></tr>`;}
+}
+$('featureForm').addEventListener('submit',async e=>{
+ e.preventDefault();const key=$('featureKey').value.trim().toLowerCase().replace(/[^a-z0-9_-]/g,'_');const enabled=$('featureEnabled').value==='true';
+ try{await queryOrThrow(client.from('connecta_feature_flags').upsert({feature_key:key,enabled,updated_at:new Date().toISOString()},{onConflict:'feature_key'}));await logAction('feature_saved',{key,enabled});$('featureKey').value='';toast('Feature flag saved');loadFeatures();}catch(err){toast(err.message);}
+});
+
+async function loadSettings(){
+ const body=$('settingsBody');body.innerHTML='<tr><td colspan="4" class="empty">Loading…</td></tr>';
+ try{
+  const rows=await queryOrThrow(client.from('connecta_site_settings').select('*').order('setting_key'));
+  body.innerHTML=rows.length?rows.map(s=>`<tr><td><b>${escapeHTML(s.setting_key)}</b></td><td><code>${escapeHTML(JSON.stringify(s.setting_value))}</code></td><td>${s.updated_at?escapeHTML(new Date(s.updated_at).toLocaleString()):'—'}</td><td><button class="secondary" data-setting="${escapeHTML(s.setting_key)}">Edit</button></td></tr>`).join(''):'<tr><td colspan="4" class="empty">No settings saved.</td></tr>';
+  body.querySelectorAll('[data-setting]').forEach(b=>b.onclick=()=>{const s=rows.find(x=>x.setting_key===b.dataset.setting);$('settingKey').value=s.setting_key;$('settingValue').value=JSON.stringify(s.setting_value,null,2);window.scrollTo({top:0,behavior:'smooth'});});
+ }catch(e){body.innerHTML=`<tr><td colspan="4" class="empty">${escapeHTML(e.message)}</td></tr>`;}
+}
+$('settingForm').addEventListener('submit',async e=>{
+ e.preventDefault();const key=$('settingKey').value.trim();let value;
+ try{value=JSON.parse($('settingValue').value);}catch{value=$('settingValue').value;}
+ try{await queryOrThrow(client.from('connecta_site_settings').upsert({setting_key:key,setting_value:value,updated_at:new Date().toISOString()},{onConflict:'setting_key'}));await logAction('setting_saved',{key});toast('Setting saved');loadSettings();}catch(err){toast(err.message);}
+});
+
+async function loadLogs(){
+ const body=$('logsBody');body.innerHTML='<tr><td colspan="3" class="empty">Loading…</td></tr>';
+ try{
+  const rows=await queryOrThrow(client.from('connecta_admin_logs').select('action,details,created_at').order('created_at',{ascending:false}).limit(100));
+  body.innerHTML=rows.length?rows.map(l=>`<tr><td><b>${escapeHTML(l.action)}</b></td><td>${escapeHTML(JSON.stringify(l.details||{}))}</td><td>${escapeHTML(new Date(l.created_at).toLocaleString())}</td></tr>`).join(''):'<tr><td colspan="3" class="empty">No activity recorded yet.</td></tr>';
+ }catch(e){body.innerHTML=`<tr><td colspan="3" class="empty">${escapeHTML(e.message)}</td></tr>`;}
+}
+$('logsRefresh').onclick=loadLogs;
+
+(async()=>{
+ try{const {data:{session}}=await client.auth.getSession();if(session)await checkAdmin();else showLogin();}
+ catch(e){showLogin(e.message||'Could not initialize admin panel.');}
+})();
+})();
+</script>
+</body>
+</html>
