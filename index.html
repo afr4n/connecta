@@ -70,6 +70,7 @@ button,input,textarea{font:inherit}button{cursor:pointer;border:0}a{color:#b9aaf
           <div class="grid">
             <div class="stat"><b id="statPeople">—</b><span>People discoverable</span></div>
             <div class="stat"><b id="statConnections">—</b><span>Your connection requests</span></div>
+            <div class="stat"><b id="statOnline">—</b><span>Members online now</span></div>
           </div>
           <div style="margin-top:20px"><h2>Start connecting</h2><p class="muted">Find people, send a connection request, and connect when they accept.</p><button class="btn" data-goto="people">Explore people</button></div>
           <div class="notice">Some sections are being built. Chat, communities, verification and creator monetization are not active yet.</div>
@@ -94,7 +95,20 @@ button,input,textarea{font:inherit}button{cursor:pointer;border:0}a{color:#b9aaf
           <button class="btn" id="saveProfile">Save profile</button><div id="profileMessage" class="msg"></div>
         </section>
 
-        <section id="page-messages" class="panel section"><h2>Messages</h2><div class="empty">Private messaging is coming next. It is not active yet.</div></section>
+        <section id="page-messages" class="panel section">
+          <div class="section-head"><div><h2>Messages</h2><div class="muted">Chat directly with CONNECTA members.</div></div><button class="btn secondary" id="refreshInbox">Refresh</button></div>
+          <div class="grid" style="grid-template-columns:minmax(130px,.8fr) minmax(0,2fr);align-items:start">
+            <div><h3>Inbox</h3><div id="inboxList"><div class="empty">Loading conversations...</div></div></div>
+            <div>
+              <div id="chatHeader" class="notice">Choose a person from Explore or your inbox to start chatting.</div>
+              <div id="chatMessages" style="height:300px;overflow:auto;padding:12px 2px"><div class="empty">Your conversation will appear here.</div></div>
+              <form id="chatForm" class="hidden">
+                <div class="field"><textarea id="chatInput" maxlength="2000" placeholder="Write a message..." required></textarea></div>
+                <button class="btn" id="sendMessageBtn" type="submit">Send message</button>
+              </form>
+            </div>
+          </div>
+        </section>
         <section id="page-communities" class="panel section"><h2>Communities</h2><div class="empty">Community creation and joining are coming soon.</div></section>
         <section id="page-verification" class="panel section"><h2>Verification</h2><div class="empty">Verified badge applications will open after identity and moderation checks are implemented.</div></section>
         <section id="page-monetization" class="panel section"><h2>Creator Monetization</h2><div class="empty">Creator monetization is planned. Eligibility, review and payout rules must be published before applications open.</div></section>
@@ -142,10 +156,14 @@ button,input,textarea{font:inherit}button{cursor:pointer;border:0}a{color:#b9aaf
   }
   function showApp(){
     $("authView").classList.add("hidden"); $("appView").classList.remove("hidden");
-    loadProfile().then(()=>{loadPeople();loadConnections();});
+    loadProfile().then(()=>{loadPeople();loadConnections();updatePresence();});
+    if(presencePoller) clearInterval(presencePoller);
+    presencePoller=setInterval(updatePresence,60000);
   }
   function showAuth(){
     $("appView").classList.add("hidden"); $("authView").classList.remove("hidden");
+    if(presencePoller) clearInterval(presencePoller);
+    if(chatPoller) clearInterval(chatPoller);
   }
 
   $("authForm").addEventListener("submit",async e=>{
@@ -176,16 +194,17 @@ button,input,textarea{font:inherit}button{cursor:pointer;border:0}a{color:#b9aaf
     document.querySelectorAll(".section").forEach(s=>s.classList.remove("active"));
     $("page-"+page)?.classList.add("active");
     document.querySelectorAll("#nav [data-page]").forEach(b=>b.classList.toggle("active",b.dataset.page===page));
-    if(page==="people")loadPeople(); if(page==="connections")loadConnections();
+    if(page==="people")loadPeople(); if(page==="connections")loadConnections(); if(page==="messages")loadInbox();
   }
 
   async function loadPeople(){
     const list=$("peopleList"); list.innerHTML='<div class="empty">Loading members...</div>';
-    const {data,error}=await client.from("profiles").select("id,display_name").neq("id",currentUser.id).order("display_name").limit(60);
+    const {data,error}=await client.from("profiles").select("id,display_name,last_seen_at").neq("id",currentUser.id).order("display_name").limit(60);
     if(error){console.error("CONNECTA people error:",error);list.innerHTML='<div class="empty">Database Error: '+escapeHTML(error.message)+'</div>';return;}
     peopleCache=data||[];
     $("statPeople").textContent=String(peopleCache.length);
     renderPeople();
+    await loadOnlineCount();
   }
   function renderPeople(){
     const query=$("peopleSearch").value.trim().toLowerCase();
@@ -206,8 +225,10 @@ button,input,textarea{font:inherit}button{cursor:pointer;border:0}a{color:#b9aaf
   $("refreshPeople").onclick=async()=>{await loadConnections();await loadPeople();};
   $("peopleList").addEventListener("click",async e=>{
     const connect=e.target.closest("[data-connect]"), accept=e.target.closest("[data-accept]");
+    const message=e.target.closest("[data-message]");
     if(connect) await sendRequest(connect.dataset.connect);
     if(accept) await updateRequest(accept.dataset.accept,"accepted");
+    if(message) openChat(message.dataset.message,message.dataset.name);
   });
 
   async function loadConnections(){
@@ -240,6 +261,73 @@ button,input,textarea{font:inherit}button{cursor:pointer;border:0}a{color:#b9aaf
   $("refreshConnections").onclick=loadConnections;
   $("incomingList").addEventListener("click",async e=>{const b=e.target.closest("[data-action]");if(b)await updateRequest(b.dataset.id,b.dataset.action);});
   $("outgoingList").addEventListener("click",async e=>{const b=e.target.closest("[data-action]");if(b)await updateRequest(b.dataset.id,b.dataset.action);});
+
+
+  let activeChatUser = null;
+  let chatPoller = null;
+  let presencePoller = null;
+
+  async function updatePresence(){
+    if(!currentUser) return;
+    const {error}=await client.from("profiles").update({last_seen_at:new Date().toISOString()}).eq("id",currentUser.id);
+    if(error) console.warn("Presence update:",error.message);
+    await loadOnlineCount();
+  }
+  async function loadOnlineCount(){
+    const cutoff=new Date(Date.now()-120000).toISOString();
+    const {data,error}=await client.from("profiles").select("id,last_seen_at").gte("last_seen_at",cutoff);
+    if(error){console.warn("Online count:",error.message);$("statOnline").textContent="—";return;}
+    $("statOnline").textContent=String((data||[]).length);
+  }
+  async function openChat(userId,name){
+    activeChatUser=userId;
+    goPage("messages");
+    $("chatHeader").textContent="Chat with "+(name||"CONNECTA member");
+    $("chatForm").classList.remove("hidden");
+    await loadInbox();
+    await loadChat();
+    if(chatPoller) clearInterval(chatPoller);
+    chatPoller=setInterval(loadChat,4000);
+  }
+  async function loadInbox(){
+    const {data,error}=await client.from("direct_messages").select("id,sender_id,recipient_id,body,created_at").or("sender_id.eq."+currentUser.id+",recipient_id.eq."+currentUser.id).order("created_at",{ascending:false}).limit(100);
+    if(error){$("inboxList").innerHTML='<div class="empty">Message database setup needed: '+escapeHTML(error.message)+'</div>';return;}
+    const latestByPerson=new Map();
+    (data||[]).forEach(m=>{const peer=m.sender_id===currentUser.id?m.recipient_id:m.sender_id;if(!latestByPerson.has(peer))latestByPerson.set(peer,m);});
+    const ids=[...latestByPerson.keys()];
+    if(!ids.length){$("inboxList").innerHTML='<div class="empty">No messages yet. Find someone in Explore.</div>';return;}
+    const {data:profiles}=await client.from("profiles").select("id,display_name").in("id",ids);
+    const names=Object.fromEntries((profiles||[]).map(x=>[x.id,x.display_name]));
+    $("inboxList").innerHTML=ids.map(id=>'<button class="btn ghost" style="display:block;width:100%;text-align:left;margin:6px 0" data-open-chat="'+id+'" data-name="'+escapeHTML(names[id]||"Member")+'">'+escapeHTML(names[id]||"Member")+'<small style="display:block;color:#9aa9bd;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+escapeHTML(latestByPerson.get(id).body)+'</small></button>').join("");
+  }
+  async function loadChat(){
+    if(!activeChatUser||!currentUser)return;
+    const {data,error}=await client.from("direct_messages").select("id,sender_id,recipient_id,body,created_at").or("and(sender_id.eq."+currentUser.id+",recipient_id.eq."+activeChatUser+"),and(sender_id.eq."+activeChatUser+",recipient_id.eq."+currentUser.id+")").order("created_at",{ascending:true}).limit(100);
+    if(error){$("chatMessages").innerHTML='<div class="empty">Could not load chat: '+escapeHTML(error.message)+'</div>';return;}
+    if(!data?.length){$("chatMessages").innerHTML='<div class="empty">Say hello and start the conversation.</div>';return;}
+    $("chatMessages").innerHTML=data.map(m=>{
+      const mine=m.sender_id===currentUser.id;
+      return '<div style="display:flex;justify-content:'+(mine?'flex-end':'flex-start')+';margin:8px 0"><div style="max-width:85%;padding:10px 13px;border-radius:14px;background:'+(mine?'#5542b7':'#25344b')+';overflow-wrap:anywhere"><div>'+escapeHTML(m.body)+'</div><small style="opacity:.7">'+new Date(m.created_at).toLocaleString()+'</small></div></div>';
+    }).join("");
+    $("chatMessages").scrollTop=$("chatMessages").scrollHeight;
+    await loadInbox();
+  }
+  $("chatForm").addEventListener("submit",async e=>{
+    e.preventDefault();
+    const body=$("chatInput").value.trim();
+    if(!body||!activeChatUser)return;
+    $("sendMessageBtn").disabled=true;
+    const {error}=await client.from("direct_messages").insert({sender_id:currentUser.id,recipient_id:activeChatUser,body});
+    $("sendMessageBtn").disabled=false;
+    if(error){alert("Message could not be sent: "+error.message);return;}
+    $("chatInput").value="";
+    await loadChat();
+  });
+  $("inboxList").addEventListener("click",e=>{
+    const b=e.target.closest("[data-open-chat]");
+    if(b)openChat(b.dataset.openChat,b.dataset.name);
+  });
+  $("refreshInbox").onclick=async()=>{await loadInbox();await loadChat();};
 
   $("saveProfile").onclick=async()=>{
     const name=$("profileName").value.trim(); if(!name){showMessage("profileMessage","Name cannot be empty.",true);return;}
