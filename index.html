@@ -257,4 +257,372 @@ await loadConnectaFeed();
 finally{button.disabled=false;button.textContent='Publish'}
 };
 $('feedRefresh').onclick=loadConnectaFeed;
+
+/* =========================================
+   CONNECTA NEW FEATURES ADD-ON
+   Paste before the existing </script>
+========================================= */
+
+(function () {
+  const style = document.createElement('style');
+  style.textContent = `
+    .cx-tools{background:#0c1525;border:1px solid #26334b;border-radius:15px;padding:12px;margin:12px 0}
+    .cx-tools input{width:100%;padding:12px;background:#080d19;color:white;border:1px solid #35445e;border-radius:10px;margin:5px 0}
+    .cx-story{display:inline-flex;flex-direction:column;align-items:center;gap:6px;width:92px;margin:5px;vertical-align:top}
+    .cx-story img,.cx-story video{width:68px;height:68px;border-radius:50%;object-fit:cover;border:3px solid #7c6cff}
+    .cx-story button{background:none;color:white;font-size:11px;max-width:90px;overflow:hidden;text-overflow:ellipsis}
+    .cx-feature-btn{padding:7px 10px;border-radius:9px;background:#202c43;color:white;margin:3px;font-size:12px}
+    .cx-story-modal{position:fixed;inset:0;background:#000e;z-index:100;display:grid;place-items:center;padding:15px}
+    .cx-story-modal img,.cx-story-modal video{max-width:95vw;max-height:75vh;border-radius:12px}
+  `;
+  document.head.appendChild(style);
+
+  let blockedIds = new Set();
+  let savedPostIds = new Set();
+  let storyRows = [];
+
+  const cx = (tag, attrs = {}, html = '') => {
+    const el = document.createElement(tag);
+    Object.entries(attrs).forEach(([k,v]) => {
+      if (k === 'className') el.className = v;
+      else if (k.startsWith('on')) el.addEventListener(k.slice(2).toLowerCase(),v);
+      else el.setAttribute(k,v);
+    });
+    el.innerHTML = html;
+    return el;
+  };
+
+  async function loadBlocked() {
+    if (!currentUser) return;
+    const {data,error} = await sb.from('connecta_blocks')
+      .select('blocked_id').eq('blocker_id',currentUser.id);
+    if (!error) blockedIds = new Set((data||[]).map(x=>x.blocked_id));
+  }
+
+  async function loadBookmarks() {
+    if (!currentUser) return;
+    const {data,error} = await sb.from('connecta_post_bookmarks')
+      .select('post_id').eq('user_id',currentUser.id);
+    if (!error) savedPostIds = new Set((data||[]).map(x=>String(x.post_id)));
+  }
+
+  async function addBlock(id) {
+    if (!currentUser || !id || id===currentUser.id) return;
+    if (!confirm('এই সদস্যকে Block করতে চান?')) return;
+    const {error} = await sb.from('connecta_blocks')
+      .insert({blocker_id:currentUser.id,blocked_id:id});
+    if (error) return alert('Block করা যায়নি: '+error.message);
+    blockedIds.add(id);
+    alert('সদস্য Block করা হয়েছে।');
+    await loadPeople();
+  }
+
+  async function unblock(id) {
+    const {error} = await sb.from('connecta_blocks').delete()
+      .eq('blocker_id',currentUser.id).eq('blocked_id',id);
+    if (error) return alert(error.message);
+    blockedIds.delete(id);
+    showBlockedMembers();
+    loadPeople();
+  }
+
+  async function showBlockedMembers() {
+    const {data,error} = await sb.from('connecta_blocks')
+      .select('blocked_id').eq('blocker_id',currentUser.id);
+    if (error) return alert(error.message);
+    const ids=(data||[]).map(x=>x.blocked_id);
+    const area=document.getElementById('cxBlockedArea');
+    if (!area) return;
+    if (!ids.length) {
+      area.innerHTML='<p class="muted small">কাউকে Block করা হয়নি।</p>';
+      return;
+    }
+    const {data:people}=await sb.from('profiles')
+      .select('id,display_name,avatar_url').in('id',ids);
+    area.innerHTML=(people||[]).map(p=>`
+      <div class="member">
+        ${p.avatar_url?`<img class="avatar" src="${esc(p.avatar_url)}">`:
+        `<div class="avatar">${esc(initials(p.display_name))}</div>`}
+        <div class="member-info"><strong>${esc(p.display_name||'Member')}</strong></div>
+        <button class="cx-feature-btn" data-unblock="${esc(p.id)}">Unblock</button>
+      </div>`).join('');
+    area.querySelectorAll('[data-unblock]').forEach(b=>
+      b.onclick=()=>unblock(b.dataset.unblock));
+  }
+
+  async function reportItem(type,id) {
+    const reason=prompt('Report করার কারণ লিখুন:');
+    if (!reason || !reason.trim()) return;
+    const details=prompt('অতিরিক্ত তথ্য (ঐচ্ছিক):')||'';
+    const {error}=await sb.from('connecta_reports').insert({
+      reporter_id:currentUser.id,
+      target_type:type,
+      target_id:String(id),
+      reason:reason.trim(),
+      details:details.trim()
+    });
+    if (error) return alert('Report পাঠানো যায়নি: '+error.message);
+    alert('Report জমা হয়েছে। ধন্যবাদ।');
+  }
+
+  function addHomeTools() {
+    const home=document.getElementById('page-home');
+    if (!home || document.getElementById('cxStoryArea')) return;
+
+    const story=cx('div',{id:'cxStoryArea',className:'cx-tools'},`
+      <div class="row between">
+        <div><strong>CONNECTA Stories</strong>
+        <div class="small muted">Stories expire after 24 hours</div></div>
+        <button class="cx-feature-btn" id="cxAddStory">＋ Add Story</button>
+      </div>
+      <input id="cxStoryFile" type="file" accept="image/*,video/*" style="display:none">
+      <input id="cxStoryCaption" maxlength="180" placeholder="Story caption (optional)">
+      <div id="cxStoryList" style="overflow-x:auto;white-space:nowrap"></div>
+      <div id="cxStoryMsg" class="small muted"></div>
+    `);
+    const feed=document.getElementById('feedArea');
+    home.insertBefore(story,feed||home.firstChild);
+
+    document.getElementById('cxAddStory').onclick=()=>
+      document.getElementById('cxStoryFile').click();
+
+    document.getElementById('cxStoryFile').onchange=uploadStory;
+    loadStories();
+  }
+
+  async function uploadStory() {
+    const input=document.getElementById('cxStoryFile');
+    const file=input.files[0];
+    if (!file) return;
+    if (!/^(image|video)\//.test(file.type))
+      return alert('শুধু ছবি অথবা ভিডিও দেওয়া যাবে।');
+    if (file.size>50*1024*1024)
+      return alert('সর্বোচ্চ ৫০ MB ফাইল দেওয়া যাবে।');
+
+    const msg=document.getElementById('cxStoryMsg');
+    msg.textContent='Uploading story…';
+    const ext=(file.name.split('.').pop()||'jpg').toLowerCase()
+      .replace(/[^a-z0-9]/g,'');
+    const path=currentUser.id+'/'+Date.now()+'.'+ext;
+
+    const {error:upError}=await sb.storage.from('connecta-stories')
+      .upload(path,file,{upsert:false,contentType:file.type});
+    if (upError) {msg.textContent=upError.message;return;}
+
+    const url=sb.storage.from('connecta-stories').getPublicUrl(path).data.publicUrl;
+    const {error}=await sb.from('connecta_stories').insert({
+      user_id:currentUser.id,
+      media_url:url,
+      media_path:path,
+      media_type:file.type.startsWith('video/')?'video':'image',
+      caption:document.getElementById('cxStoryCaption').value.trim(),
+      expires_at:new Date(Date.now()+86400000).toISOString()
+    });
+    if (error) {msg.textContent='Story save failed: '+error.message;return;}
+    input.value='';
+    document.getElementById('cxStoryCaption').value='';
+    msg.textContent='Story published!';
+    loadStories();
+  }
+
+  async function loadStories() {
+    const list=document.getElementById('cxStoryList');
+    if (!list || !currentUser) return;
+    const {data,error}=await sb.from('connecta_stories')
+      .select('id,user_id,media_url,media_type,caption,created_at')
+      .gt('expires_at',new Date().toISOString())
+      .order('created_at',{ascending:false}).limit(80);
+    if (error) {list.textContent='Stories load হয়নি: '+error.message;return;}
+    storyRows=data||[];
+    if (!storyRows.length) {
+      list.innerHTML='<span class="small muted">এখনো কোনো Story নেই। প্রথম Story দাও!</span>';
+      return;
+    }
+    const ids=[...new Set(storyRows.map(s=>s.user_id))];
+    const {data:profiles}=await sb.from('profiles')
+      .select('id,display_name,avatar_url').in('id',ids);
+    const pmap=new Map((profiles||[]).map(p=>[p.id,p]));
+    list.innerHTML=storyRows.map(s=>{
+      const p=pmap.get(s.user_id)||{};
+      const photo=p.avatar_url||s.media_url;
+      return `<div class="cx-story">
+        <button data-open-story="${esc(s.id)}">
+        <img src="${esc(photo)}" alt="">
+        <span>${esc(p.display_name||'Member')}</span></button>
+      </div>`;
+    }).join('');
+    list.querySelectorAll('[data-open-story]').forEach(b=>
+      b.onclick=()=>openStory(b.dataset.openStory));
+  }
+
+  async function openStory(id) {
+    const s=storyRows.find(x=>String(x.id)===String(id));
+    if (!s) return;
+    const modal=cx('div',{className:'cx-story-modal'});
+    const media=s.media_type==='video'
+      ?`<video controls autoplay playsinline src="${esc(s.media_url)}"></video>`
+      :`<img src="${esc(s.media_url)}" alt="Story">`;
+    modal.innerHTML=`<div class="modal" style="text-align:center">
+      ${media}<p>${esc(s.caption||'')}</p>
+      <button class="btn secondary" id="cxCloseStory">Close</button>
+    </div>`;
+    document.body.appendChild(modal);
+    modal.querySelector('#cxCloseStory').onclick=()=>modal.remove();
+    modal.onclick=e=>{if(e.target===modal)modal.remove();};
+    await sb.from('connecta_story_views').upsert({
+      story_id:s.id,viewer_id:currentUser.id
+    },{onConflict:'story_id,viewer_id'});
+  }
+
+  function addMemberSearch() {
+    const area=document.getElementById('peopleList');
+    if (!area || document.getElementById('cxMemberSearch')) return;
+    const box=cx('div',{className:'cx-tools'},`
+      <strong>Search Members</strong>
+      <input id="cxMemberSearch" placeholder="নাম দিয়ে সদস্য খুঁজুন…">
+      <button class="cx-feature-btn" id="cxBlockedToggle">Blocked Members</button>
+      <div id="cxBlockedArea" class="hidden"></div>
+    `);
+    area.parentNode.insertBefore(box,area);
+    document.getElementById('cxMemberSearch').oninput=filterMembers;
+    document.getElementById('cxBlockedToggle').onclick=()=>{
+      const el=document.getElementById('cxBlockedArea');
+      el.classList.toggle('hidden');
+      if (!el.classList.contains('hidden')) showBlockedMembers();
+    };
+  }
+
+  function filterMembers() {
+    const q=(document.getElementById('cxMemberSearch')?.value||'').toLowerCase();
+    document.querySelectorAll('#peopleList .member').forEach(row=>{
+      row.style.display=row.textContent.toLowerCase().includes(q)?'flex':'none';
+    });
+  }
+
+  const originalLoadPeople=loadPeople;
+  loadPeople=async function() {
+    await loadBlocked();
+    await originalLoadPeople();
+    addMemberSearch();
+    document.querySelectorAll('#peopleList .member').forEach(row=>{
+      const btn=row.querySelector('[data-view]');
+      if (!btn) return;
+      const id=btn.dataset.view;
+      if (blockedIds.has(id)) row.remove();
+      if (!row.querySelector('[data-block]')) {
+        const b=cx('button',{className:'cx-feature-btn'},'Block');
+        b.dataset.block=id;
+        row.querySelector('.actions')?.appendChild(b);
+        b.onclick=()=>addBlock(id);
+      }
+    });
+    filterMembers();
+  };
+
+  function addFeedSearch() {
+    const area=document.getElementById('feedList');
+    if (!area || document.getElementById('cxFeedSearch')) return;
+    const box=cx('div',{className:'cx-tools'},`
+      <strong>Search Feed</strong>
+      <input id="cxFeedSearch" placeholder="পোস্ট খুঁজুন…">
+      <button class="cx-feature-btn" id="cxShowBookmarks">Saved Posts</button>
+    `);
+    area.parentNode.insertBefore(box,area);
+    document.getElementById('cxFeedSearch').oninput=filterFeed;
+    document.getElementById('cxShowBookmarks').onclick=showBookmarks;
+  }
+
+  function filterFeed() {
+    const q=(document.getElementById('cxFeedSearch')?.value||'').toLowerCase();
+    document.querySelectorAll('#feedList .feed-card').forEach(card=>{
+      card.style.display=card.textContent.toLowerCase().includes(q)?'block':'none';
+    });
+  }
+
+  async function showBookmarks() {
+    await loadBookmarks();
+    const cards=[...document.querySelectorAll('#feedList .feed-card')];
+    cards.forEach(card=>{
+      const id=card.dataset.postCard;
+      card.style.display=savedPostIds.has(String(id))?'block':'none';
+    });
+    const search=document.getElementById('cxFeedSearch');
+    if (search) search.value='';
+  }
+
+  const originalLoadFeed=loadConnectaFeed;
+  loadConnectaFeed=async function() {
+    await loadBookmarks();
+    await originalLoadFeed();
+    addHomeTools();
+    addFeedSearch();
+
+    document.querySelectorAll('#feedList .feed-card').forEach(card=>{
+      const id=card.dataset.postCard;
+      const actions=card.querySelector('.feed-actions');
+      if (!actions) return;
+
+      if (!card.querySelector('[data-bookmark]')) {
+        const saved=savedPostIds.has(String(id));
+        const b=cx('button',{className:'cx-feature-btn'},saved?'★ Saved':'☆ Save');
+        b.dataset.bookmark=id;
+        actions.appendChild(b);
+        b.onclick=async()=>{
+          const exists=savedPostIds.has(String(id));
+          const result=exists
+            ?await sb.from('connecta_post_bookmarks').delete()
+              .eq('user_id',currentUser.id).eq('post_id',id)
+            :await sb.from('connecta_post_bookmarks').insert({
+              user_id:currentUser.id,post_id:id
+            });
+          if (result.error) return alert(result.error.message);
+          if (exists) savedPostIds.delete(String(id));
+          else savedPostIds.add(String(id));
+          b.textContent=exists?'☆ Save':'★ Saved';
+        };
+      }
+
+      if (!card.querySelector('[data-report-post]')) {
+        const b=cx('button',{className:'cx-feature-btn'},'Report');
+        b.dataset.reportPost=id;
+        actions.appendChild(b);
+        b.onclick=()=>reportItem('post',id);
+      }
+    });
+    filterFeed();
+  };
+
+  const originalViewProfile=viewProfile;
+  viewProfile=async function(id) {
+    await originalViewProfile(id);
+    if (!document.getElementById('cxPublicActions')) {
+      const area=cx('div',{id:'cxPublicActions',className:'cx-tools'},`
+        <strong>Safety & Privacy</strong>
+        <button class="cx-feature-btn" id="cxReportProfile">Report Profile</button>
+        <button class="cx-feature-btn" id="cxBlockProfile">Block Member</button>
+      `);
+      document.getElementById('page-public').appendChild(area);
+    }
+    document.getElementById('cxReportProfile').onclick=()=>reportItem('profile',id);
+    document.getElementById('cxBlockProfile').onclick=()=>addBlock(id);
+  };
+
+  document.addEventListener('DOMContentLoaded',()=>{
+    if (currentUser) {
+      loadBlocked();
+      loadBookmarks();
+      addHomeTools();
+    }
+  });
+
+  const originalBoot=boot;
+  boot=async function(user) {
+    await originalBoot(user);
+    await loadBlocked();
+    await loadBookmarks();
+    addHomeTools();
+  };
+
+})();
+
 </script></body></html>
