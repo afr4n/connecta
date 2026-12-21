@@ -1,166 +1,162 @@
-
-<!doctype html>
-<html lang="en">
-<head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#080d19"><title>CONNECTA — Connect Beyond Limits</title>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<style>
-:root{--bg:#080d19;--panel:#111a2b;--panel2:#172238;--line:#26334b;--muted:#9aa9c2;--text:#f4f7ff;--accent:#7c6cff;--cyan:#42d7d0;--good:#37c98b}
-*{box-sizing:border-box}html,body{margin:0;min-height:100%;background:var(--bg);color:var(--text);font-family:Inter,system-ui,-apple-system,Segoe UI,sans-serif}
-body{padding-bottom:84px}button,input,textarea{font:inherit}button{cursor:pointer;border:0}
-.wrap{width:min(100%,960px);margin:auto;padding:16px}.top{display:flex;align-items:center;justify-content:space-between;padding:12px 16px;border-bottom:1px solid var(--line);position:sticky;top:0;background:#080d19ed;backdrop-filter:blur(16px);z-index:5}
-.brand{font-size:22px;font-weight:900;letter-spacing:2px}.brand span{color:var(--cyan)}.sub{color:var(--muted);font-size:12px}
-.panel{background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:18px;margin:14px 0}.hero{padding:26px 20px;background:radial-gradient(circle at 90% 0,#393078 0,transparent 48%),var(--panel)}
-h1{font-size:30px;line-height:1.12;margin:0 0 10px}h2{font-size:21px;margin:0 0 6px}h3{font-size:15px;margin:0 0 10px}
-.muted{color:var(--muted)}.small{font-size:12px}.field{width:100%;padding:13px 14px;border-radius:13px;border:1px solid var(--line);background:#0b1322;color:white;outline:none;margin:7px 0}.field:focus{border-color:var(--accent)}
-textarea.field{min-height:90px;resize:vertical}.btn{padding:11px 15px;border-radius:12px;background:linear-gradient(135deg,var(--accent),#5d8bff);color:white;font-weight:700}.btn.secondary{background:#202c43;border:1px solid #35445e}.btn.good{background:#123d37;color:#8af0c4;border:1px solid #246b5c}.btn.full{width:100%;margin-top:8px}
-.row{display:flex;gap:9px;align-items:center}.row>*{min-width:0}.between{justify-content:space-between}.hidden{display:none!important}
-.tabs{display:flex;gap:8px;overflow:auto;padding:4px 0 10px;scrollbar-width:none}.tabs button{white-space:nowrap;padding:9px 13px;border-radius:99px;background:#172238;color:#b9c5da}.tabs button.active{background:#5145b8;color:white}
-.member{display:flex;align-items:center;gap:12px;padding:13px 0;border-bottom:1px solid var(--line)}.member:last-child{border:0}
-.avatar{width:46px;height:46px;flex:0 0 46px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(135deg,#4b4c9f,#1b9e9a);font-weight:800;object-fit:cover}
-.member-info{flex:1;min-width:0}.member-info strong{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.online{color:#55e2a6;font-size:11px}
-.actions{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}.actions .btn{padding:8px 10px;font-size:12px}
-.chat-layout{display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.5fr);gap:12px}.inbox{max-height:390px;overflow:auto}.inbox button{width:100%;text-align:left;background:transparent;color:white;border-bottom:1px solid var(--line);padding:12px 5px}
-.chatbox{min-width:0}.chat-head{padding:10px;border-bottom:1px solid var(--line);font-weight:700}.chat-messages{height:310px;overflow:auto;padding:12px;display:flex;flex-direction:column;gap:9px}
-.bubble{max-width:85%;padding:10px 12px;border-radius:15px;background:#202d45;overflow-wrap:anywhere}.bubble.mine{align-self:flex-end;background:#5145b8}.bubble time{display:block;font-size:10px;color:#c1c9dc;margin-top:4px}
-.chat-send{display:flex;gap:7px;padding:8px}.chat-send input{flex:1;min-width:0;margin:0}
-.bottomnav{position:fixed;bottom:0;left:0;right:0;z-index:10;background:#0d1525f5;border-top:1px solid var(--line);padding:8px max(8px,env(safe-area-inset-right)) calc(8px + env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-left));display:flex;justify-content:space-around;backdrop-filter:blur(16px)}
-.bottomnav button{background:none;color:#9eacc4;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:10px;padding:5px 9px}.bottomnav button b{font-size:19px;font-weight:500}.bottomnav button.active{color:#a99eff}
-.status{padding:10px 12px;border-radius:12px;background:#16243a;color:#cbd6e9;margin:10px 0;font-size:13px}.empty{text-align:center;padding:25px 12px;color:var(--muted)}
-.pill{font-size:11px;color:#a9b8d1;border:1px solid var(--line);padding:6px 8px;border-radius:99px}.notify-badge{display:inline-grid;place-items:center;min-width:17px;height:17px;padding:0 4px;border-radius:99px;background:#ef5575;color:white;font-size:10px;font-weight:800;margin-left:3px}.notification{display:flex;gap:10px;align-items:flex-start;padding:13px 4px;border-bottom:1px solid var(--line)}.notification.unread{background:#151f35}.notification .nbody{flex:1;min-width:0}.notification .ntime{font-size:11px;color:var(--muted);margin-top:4px}
-.profile-head{display:flex;align-items:center;gap:14px;margin:10px 0 18px}.profile-head .avatar{width:76px;height:76px;flex-basis:76px;font-size:25px}
-.profile-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.profile-grid .field{margin:4px 0}
-.link-btn{background:none;color:#a99eff;padding:0;text-decoration:underline}.info-card{padding:14px;background:#0c1525;border:1px solid var(--line);border-radius:14px;margin-top:10px}
-.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:16px}.stat{padding:15px;border-radius:15px;background:#0c1525;border:1px solid var(--line)}.stat strong{display:block;font-size:27px;color:var(--cyan);margin-top:3px}
-.cover{height:180px;width:100%;border-radius:15px;background:linear-gradient(120deg,#27245c,#145c62);object-fit:cover;margin:10px 0}.cover-empty{height:130px;border-radius:15px;background:linear-gradient(120deg,#27245c,#145c62);margin:10px 0}
-.guest-chat{border:1px solid var(--line);border-radius:15px;overflow:hidden;margin-top:12px}.guest-chat .chat-messages{height:52vh;min-height:260px;max-height:520px}.guest-top{padding:12px;background:#0d1729;border-bottom:1px solid var(--line)}
-.modal-backdrop{position:fixed;inset:0;background:#000b;z-index:30;display:grid;place-items:center;padding:18px}.modal{width:min(100%,420px);background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:20px;box-shadow:0 20px 80px #0009}
-.feed-composer{background:#0c1525;border:1px solid var(--line);border-radius:16px;padding:13px;margin:14px 0}
-.feed-composer textarea{min-height:86px}
-.feed-card{background:#0c1525;border:1px solid var(--line);border-radius:16px;padding:14px;margin:12px 0}
-.feed-head{display:flex;align-items:center;gap:10px}
-.feed-head .member-info{flex:1}
-.feed-media{width:100%;max-height:520px;object-fit:contain;background:#050a13;border-radius:12px;margin-top:10px}
-.feed-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
-.feed-actions button{padding:8px 11px;font-size:12px}
-.feed-comment{padding:9px 10px;background:#121e32;border-radius:11px;margin:7px 0;font-size:13px;overflow-wrap:anywhere}
-.feed-reply{margin-left:22px}
-.feed-meta{color:var(--muted);font-size:11px;margin-top:3px}
-@media(max-width:650px){body{padding-bottom:82px}.wrap{padding:10px}.top{padding:11px 14px}.panel{padding:15px;border-radius:17px;margin:10px 0}.hero{padding:23px 17px}h1{font-size:27px}.chat-layout{grid-template-columns:minmax(0,1fr);gap:8px}.inbox{display:flex;gap:7px;max-height:none;overflow-x:auto;padding-bottom:5px}.inbox button{flex:0 0 125px;border:1px solid var(--line);border-radius:12px;padding:10px;background:#121d30}.chat-messages{height:48vh;min-height:220px;max-height:430px}.chatbox{border:1px solid var(--line);border-radius:14px;overflow:hidden}.actions{gap:5px}.actions .btn{padding:8px 9px}.member{gap:9px}.member-info strong{font-size:13px}.avatar{width:40px;height:40px;flex-basis:40px}.bottomnav button{padding:5px 7px}.profile-grid{grid-template-columns:1fr}.stats{grid-template-columns:1fr 1fr}}
-</style>
-</head>
-<body>
-<header class="top"><div><div class="brand">CONNECT<span>A</span></div><div class="sub">Connect beyond limits</div></div><div id="userMini" class="small muted"></div></header>
-<main class="wrap">
-<section id="authView" class="panel hero"><div class="sub">A NEW WAY TO CONNECT</div><h1>Meet people.<br><span style="color:var(--cyan)">Start a conversation.</span></h1><p class="muted">Talk first. Connect if you both want to. CONNECTA is free to use.</p><div id="authMsg" class="status hidden"></div><input id="authEmail" class="field" type="email" placeholder="Email address"><input id="authPass" class="field" type="password" placeholder="Password (min 8 characters)"><button id="loginBtn" class="btn full">Log in</button><button id="signupBtn" class="btn secondary full">Create free account</button><button class="btn secondary full" data-goto="guestLanding">Continue as Guest</button><p class="small muted">Use the email and password you registered with. Guest chat does not require an account.</p></section>
-<div id="appView" class="hidden">
-<section class="hero panel"><div class="sub">WELCOME TO CONNECTA</div><h1>Connection starts<br>with a conversation.</h1><p class="muted">Discover people and message them directly. No connection request needed to chat.</p><div class="row"><span class="pill" id="onlineCount">Checking online…</span><span class="pill">Free for everyone</span></div><div id="onlinePreview" class="small muted" style="margin-top:10px">Loading active members…</div></section>
-<div class="tabs" id="tabs"><button class="active" data-page="home">Home</button><button data-page="explore">Explore</button><button data-page="messages">Messages</button><button data-page="notifications">Notifications <span id="notificationBadge" class="notify-badge hidden">0</span></button><button data-page="connections">Connections</button><button data-page="profile">Profile</button><button data-page="about">About</button><button data-page="contact">Contact</button><button data-page="guestLanding">Guest Chat</button></div>
-<section id="page-home" class="panel">
-<h2>Your space to connect</h2>
-<p class="muted">Browse members, visit profiles, start a private chat, and choose when to connect.</p>
-<button class="btn" data-goto="explore">Explore people</button>
-<div class="stats"><div class="stat"><span class="small muted">GUESTS ONLINE NOW</span><strong id="guestOnlineHome">—</strong></div><div class="stat"><span class="small muted">TOTAL GUEST VISITS</span><strong id="guestTotalHome">—</strong></div></div>
-<p class="small muted">Guest statistics update automatically. Total visits count unique guest browser sessions.</p>
-<button class="btn secondary" data-goto="guestLanding">Open Guest Live Chat</button>
-<div id="feedArea">
-<div class="row between" style="margin-top:24px">
-<div><h2>CONNECTA News Feed</h2><p class="muted small">Share updates, photos and videos with members.</p></div>
-<button class="btn secondary" id="feedRefresh">Refresh</button>
-</div>
-<div class="feed-composer">
-<textarea id="feedText" class="field" maxlength="5000" placeholder="What's on your mind?"></textarea>
-<input id="feedMedia" class="field" type="file" accept="image/*,video/*">
-<div class="row between"><span class="small muted">Text, image or video · Max media 50 MB</span><button class="btn" id="feedPublish">Publish</button></div>
-<div id="feedMessage" class="status hidden"></div>
-</div>
-<div id="feedList"><div class="empty">Loading posts…</div></div>
-</div>
-</section>
-<section id="page-explore" class="panel hidden"><div class="row between"><div><h2>Explore people</h2><div class="muted small">Visit profiles or message anyone without adding first.</div></div><button class="btn secondary" id="refreshPeople">Refresh</button></div><div id="peopleList"><div class="empty">Loading members…</div></div></section>
-<section id="page-profile" class="panel hidden"><h2>Your profile</h2><img id="myCover" class="cover hidden" alt="Your cover photo"><div class="profile-head"><img id="myAvatar" class="avatar" alt="Your profile photo"><div><strong id="myNameLabel">Your profile</strong><div class="small muted">Your public profile</div></div></div><div class="stats"><div class="stat"><span class="small muted">FOLLOWERS</span><strong id="myFollowers">0</strong></div><div class="stat"><span class="small muted">FOLLOWING</span><strong id="myFollowing">0</strong></div><div class="stat"><span class="small muted">PROFILE VIEWS</span><strong id="myViews">0</strong></div></div>
-<label class="small muted">Cover photo</label><input id="coverPhoto" class="field" type="file" accept="image/*"><label class="small muted">Profile picture</label><input id="profilePhoto" class="field" type="file" accept="image/*"><div class="profile-grid"><div><label class="small muted">Display name</label><input id="profileName" class="field" maxlength="60" placeholder="Your name"></div><div><label class="small muted">Interests (comma separated)</label><input id="profileInterests" class="field" maxlength="240" placeholder="Music, travel, games"></div></div><label class="small muted">About / Bio</label><textarea id="profileBio" class="field" maxlength="500" placeholder="Tell people a little about yourself…"></textarea><button id="saveProfile" class="btn">Save profile</button><button id="logoutBtn" class="btn secondary" style="float:right">Log out</button><div id="profileMsg" class="status hidden"></div></section>
-<section id="page-messages" class="panel hidden"><h2>Messages</h2><p class="muted small">Your private conversations.</p><div class="chat-layout"><div><h3>Inbox</h3><div id="inboxList" class="inbox"><div class="empty">No conversations yet.</div></div></div><div class="chatbox"><div id="chatHeader" class="chat-head">Select a conversation</div><div id="chatMessages" class="chat-messages"><div class="empty">Choose a person from Explore and tap Message.</div></div><form id="chatForm" class="chat-send hidden"><input id="chatInput" class="field" maxlength="2000" placeholder="Write a message…"><button class="btn">Send</button></form></div></div></section>
-<section id="page-notifications" class="panel hidden"><div class="row between"><div><h2>Notifications</h2><p class="muted small">Your follows, connection requests and new messages.</p></div><button id="markAllRead" class="btn secondary">Mark all read</button></div><div id="notificationList"><div class="empty">Loading notifications…</div></div></section>
-<section id="page-connections" class="panel hidden"><h2>Connection requests</h2><div id="requestsList"><div class="empty">Loading…</div></div></section>
-<section id="page-about" class="panel hidden"><div class="sub">ABOUT US</div><h2>About CONNECTA</h2><p class="muted">CONNECTA is a free community platform built to make meeting people and starting conversations simple. Explore public profiles, discover shared interests, chat directly, and choose when you want to build a connection.</p><div class="info-card"><strong>Free for everyone</strong><p class="muted small">Core CONNECTA features are intended to remain free to use.</p></div></section>
-<section id="page-contact" class="panel hidden"><div class="sub">GET IN TOUCH</div><h2>Contact CONNECTA</h2><p class="muted">Questions, feedback or support requests? Email our team.</p><div class="info-card"><strong>Email</strong><p><a style="color:var(--cyan)" href="mailto:yoursohag16@gmail.com">yoursohag16@gmail.com</a></p><button class="btn secondary" id="copyEmail">Copy email</button></div></section>
-<section id="page-public" class="panel hidden"><button class="link-btn" id="backExplore">← Back to Explore</button><img id="publicCover" class="cover hidden" alt="Cover photo"><div class="profile-head"><img id="publicAvatar" class="avatar" alt="Member photo"><div><h2 id="publicName">Member profile</h2><div id="publicPresence" class="small muted"></div></div></div><div class="stats"><div class="stat"><span class="small muted">FOLLOWERS</span><strong id="publicFollowers">0</strong></div><div class="stat"><span class="small muted">FOLLOWING</span><strong id="publicFollowing">0</strong></div><div class="stat"><span class="small muted">PROFILE VIEWS</span><strong id="publicViews">0</strong></div></div><div class="info-card"><strong>About</strong><p id="publicBio" class="muted">No bio added yet.</p></div><div class="info-card"><strong>Interests</strong><p id="publicInterests" class="muted">Not added yet.</p></div><div class="row" style="margin-top:14px;flex-wrap:wrap"><button class="btn good" id="publicFollow">Follow</button><button class="btn" id="publicMessage">Message</button><button class="btn secondary" id="publicConnect">Connect</button></div><div id="publicActionMsg" class="small muted" style="margin-top:8px"></div></section>
-<section id="page-guestLanding" class="panel hidden"><div class="sub">OPEN COMMUNITY CHAT</div><h2>Guest Live Chat</h2><p class="muted">Join the public room with your email. No password, OTP or account required. Your email is private and is never shown in chat.</p><div class="stats"><div class="stat"><span class="small muted">GUESTS ONLINE</span><strong id="guestOnline">—</strong></div><div class="stat"><span class="small muted">TOTAL GUEST VISITS</span><strong id="guestTotal">—</strong></div></div><button id="guestJoinBtn" class="btn full">Join Guest Live Chat</button><button class="btn secondary full" id="guestBackLogin">Back to Log in</button><div class="small muted" style="margin-top:9px">Already a member? Log in to use private messages.</div></section>
-<section id="page-guestChat" class="panel hidden"><div class="row between"><div><div class="sub">PUBLIC ROOM</div><h2>Guest Live Chat</h2></div><button class="btn secondary" id="guestLeave">Leave</button></div><div class="row"><span class="pill">● <span id="guestOnlineChat">0</span> online</span><span class="pill"><span id="guestTotalChat">0</span> total visits</span></div><div class="guest-chat"><div class="guest-top small muted">Be respectful. Do not share private information.</div><div id="guestMessages" class="chat-messages"><div class="empty">Loading chat…</div></div><form id="guestChatForm" class="chat-send"><input id="guestChatInput" class="field" maxlength="1000" placeholder="Write to everyone…" required><button class="btn">Send</button></form></div><button class="btn secondary full" id="guestCreateAccount">Create a CONNECTA account</button></section>
-</div></main>
-<nav id="bottomNav" class="bottomnav hidden"><button class="active" data-page="home"><b>⌂</b>Home</button><button data-page="explore"><b>⌕</b>Explore</button><button data-page="messages"><b>▤</b>Messages</button><button data-page="notifications"><b>♧</b>Alerts <span id="navNotificationBadge" class="notify-badge hidden">0</span></button><button data-page="connections"><b>♡</b>Connect</button><button data-page="profile"><b>☻</b>Profile</button><button data-page="guestLanding"><b>☷</b>Guest</button></nav>
-<div id="guestEmailModal" class="modal-backdrop hidden"><div class="modal"><div class="sub">GUEST ACCESS</div><h2>Join the conversation</h2><p class="muted small">Enter your email to join. No verification or password is required. Your email stays private.</p><input id="guestEmail" class="field" type="email" autocomplete="email" placeholder="Your email address"><div id="guestModalMsg" class="status hidden"></div><button id="guestEmailContinue" class="btn full">Continue to chat</button><button class="btn secondary full" id="guestModalCreate">Create an account instead</button><button class="link-btn" id="guestModalCancel" style="margin-top:12px">Cancel</button></div></div>
-<div id="createAccountModal" class="modal-backdrop hidden"><div class="modal"><div class="sub">BECOME A MEMBER</div><h2>Create your CONNECTA account</h2><p class="muted small">Use your email and choose a password. Your guest chat identity remains separate.</p><input id="newAccountEmail" class="field" type="email" placeholder="Email address"><input id="newAccountPass" class="field" type="password" minlength="8" placeholder="Password (min 8 characters)"><div id="createAccountMsg" class="status hidden"></div><button id="createAccountSubmit" class="btn full">Create free account</button><button class="link-btn" id="createAccountCancel" style="margin-top:12px">Cancel</button></div></div>
-<script>
-const SUPABASE_URL='https://oopjkeqsnkacbddyzkrx.supabase.co';
-const SUPABASE_KEY='sb_publishable_KB4n3kHma5Oj8muQQItyWg__BYdbwR8';
-const sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
-let currentUser=null,activePerson=null,peopleCache=[],messagePoll=null,presenceTimer=null,activePublic=null,guestPoll=null,guestSession=null,notificationPoll=null;
-const $=id=>document.getElementById(id);
-const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-function notice(id,msg){$(id).textContent=msg;$(id).classList.remove('hidden')}
-function initials(name){return (name||'M').trim().slice(0,1).toUpperCase()}
-function setAuthMode(){$('authView').classList.remove('hidden');$('appView').classList.add('hidden');$('bottomNav').classList.add('hidden')}
-function setAppMode(){$('authView').classList.add('hidden');$('appView').classList.remove('hidden');$('bottomNav').classList.remove('hidden');$('userMini').textContent=currentUser.email||''}
-function go(page){if((page==='guestLanding'||page==='guestChat')&&!currentUser){$('authView').classList.add('hidden');$('appView').classList.remove('hidden');$('bottomNav').classList.add('hidden');$('userMini').textContent='Guest mode'}else if(!currentUser){setAuthMode();return}document.querySelectorAll('[id^="page-"]').forEach(e=>e.classList.add('hidden'));$('page-'+page).classList.remove('hidden');document.querySelectorAll('[data-page]').forEach(b=>b.classList.toggle('active',b.dataset.page===page));if(page==='home')loadConnectaFeed();if(page==='explore')loadPeople();if(page==='connections')loadRequests();if(page==='messages')loadInbox();if(page==='notifications')loadNotifications();if(page==='profile')loadMyProfile();if(page==='guestLanding')refreshGuestStats()}
-document.querySelectorAll('[data-page]').forEach(b=>b.addEventListener('click',()=>go(b.dataset.page)));
-document.querySelectorAll('[data-goto]').forEach(b=>b.addEventListener('click',()=>go(b.dataset.goto)));
-$('loginBtn').onclick=async()=>{const {data,error}=await sb.auth.signInWithPassword({email:$('authEmail').value.trim(),password:$('authPass').value});if(error)return notice('authMsg',error.message);await boot(data.user)};
-$('signupBtn').onclick=async()=>{const email=$('authEmail').value.trim(),password=$('authPass').value;if(!email||password.length<8)return notice('authMsg','Enter a valid email and password of at least 8 characters.');const {data,error}=await sb.auth.signUp({email,password,options:{data:{display_name:email.split('@')[0]}}});if(error)return notice('authMsg',error.message);if(data.session)await boot(data.user);else notice('authMsg','Account created. Check your email to confirm, then log in.')};
-async function boot(user){currentUser=user;setAppMode();await ensureProfile();await loadMyProfile();await loadNotifications();if(notificationPoll)clearInterval(notificationPoll);notificationPoll=setInterval(loadNotifications,15000);await updatePresence();await loadOnlineMembers();await loadPeople();if(presenceTimer)clearInterval(presenceTimer);presenceTimer=setInterval(async()=>{await updatePresence();await loadOnlineMembers()},45000);go('home')}
-async function ensureProfile(){const {data}=await sb.from('profiles').select('id').eq('id',currentUser.id).maybeSingle();if(!data)await sb.from('profiles').insert({id:currentUser.id,display_name:currentUser.user_metadata?.display_name||currentUser.email.split('@')[0]})}
-async function updatePresence(){if(!currentUser)return;const {error}=await sb.from('profiles').update({last_seen_at:new Date().toISOString()}).eq('id',currentUser.id);if(error)console.warn('Presence update:',error.message)}
-async function loadOnlineMembers(){if(!currentUser)return;const cutoff=new Date(Date.now()-120000).toISOString();const {data,error}=await sb.from('profiles').select('id,display_name,avatar_url,last_seen_at').gte('last_seen_at',cutoff).order('last_seen_at',{ascending:false}).limit(50);if(error){$('onlineCount').textContent='Online status unavailable';$('onlinePreview').textContent=error.message;return}const rows=data||[];$('onlineCount').textContent=rows.length+' online now';$('onlinePreview').innerHTML=rows.length?'<strong>Online now:</strong> '+rows.map(p=>esc(p.display_name||'Member')).join(' · '):'No one else is online right now.'}
-async function getProfileStats(id){const [f1,f2,v]=await Promise.all([sb.from('connecta_follows').select('id',{count:'exact',head:true}).eq('following_id',id),sb.from('connecta_follows').select('id',{count:'exact',head:true}).eq('follower_id',id),sb.from('profile_visits').select('id',{count:'exact',head:true}).eq('visited_id',id)]);return {followers:f1.count??0,following:f2.count??0,views:v.count??0,error:f1.error||f2.error||v.error}}
-async function showMyStats(){const s=await getProfileStats(currentUser.id);$('myFollowers').textContent=s.followers;$('myFollowing').textContent=s.following;$('myViews').textContent=s.views;if(s.error)console.warn('Profile stats:',s.error.message)}
-async function loadMyProfile(){if(!currentUser)return;const {data,error}=await sb.from('profiles').select('display_name,bio,interests,avatar_url,cover_url').eq('id',currentUser.id).maybeSingle();if(error){notice('profileMsg',error.message);return}const p=data||{};$('profileName').value=p.display_name||currentUser.user_metadata?.display_name||'';$('profileBio').value=p.bio||'';$('profileInterests').value=Array.isArray(p.interests)?p.interests.join(', '):(p.interests||'');$('myNameLabel').textContent=p.display_name||'Your profile';$('myAvatar').src=p.avatar_url||'';$('myAvatar').style.display=p.avatar_url?'block':'none';if(!p.avatar_url){$('myAvatar').style.display='grid';$('myAvatar').alt=initials(p.display_name)}$('myCover').src=p.cover_url||'';$('myCover').classList.toggle('hidden',!p.cover_url);await showMyStats()}
-async function loadPeople(){if(!currentUser)return;$('peopleList').innerHTML='<div class="empty">Loading members…</div>';const {data,error}=await sb.from('profiles').select('id,display_name,bio,interests,avatar_url,last_seen_at').neq('id',currentUser.id).order('display_name').limit(100);if(error){$('peopleList').innerHTML='<div class="status">Could not load members: '+esc(error.message)+'</div>';return}peopleCache=data||[];const [{data:reqs,error:reqErr},{data:follows,error:followErr}]=await Promise.all([sb.from('connection_requests').select('id,requester_id,recipient_id,status').or('requester_id.eq.'+currentUser.id+',recipient_id.eq.'+currentUser.id),sb.from('connecta_follows').select('following_id').eq('follower_id',currentUser.id)]);if(reqErr||followErr){$('peopleList').innerHTML='<div class="status">Could not load follow/request status: '+esc((reqErr||followErr).message)+'</div>';return}const reqMap=new Map();(reqs||[]).forEach(r=>{const other=r.requester_id===currentUser.id?r.recipient_id:r.requester_id;const old=reqMap.get(other);if(!old||Number(r.id)>Number(old.id))reqMap.set(other,r)});const followingSet=new Set((follows||[]).map(f=>f.following_id));if(!peopleCache.length){$('peopleList').innerHTML='<div class="empty">No other members found yet.</div>';return}
-$('peopleList').innerHTML=peopleCache.map(p=>{const r=reqMap.get(p.id),online=p.last_seen_at&&Date.now()-new Date(p.last_seen_at).getTime()<120000;let connect='';if(r?.status==='accepted')connect='<span class="pill">Connected</span>';else if(r?.status==='pending'&&r.requester_id===currentUser.id)connect='<button class="btn secondary" data-cancel-request="'+p.id+'">Cancel Request</button>';else if(r?.status==='pending'&&r.recipient_id===currentUser.id)connect='<button class="btn good" data-accept="'+p.id+'">Accept</button>';else connect='<button class="btn secondary" data-connect="'+p.id+'">Connect</button>';const follow=followingSet.has(p.id)?'Unfollow':'Follow';return '<div class="member">'+(p.avatar_url?'<img class="avatar" src="'+esc(p.avatar_url)+'" alt="">':'<div class="avatar">'+esc(initials(p.display_name))+'</div>')+'<div class="member-info"><strong>'+esc(p.display_name||'CONNECTA member')+'</strong><span class="'+(online?'online':'muted small')+'">'+(online?'● Online':'Offline')+'</span></div><div class="actions"><button class="btn secondary" data-view="'+p.id+'">View</button><button class="btn good" data-follow="'+p.id+'">'+follow+'</button>'+connect+'<button class="btn" data-message="'+p.id+'">Message</button></div></div>'}).join('');
-$('peopleList').querySelectorAll('[data-view]').forEach(b=>b.onclick=()=>viewProfile(b.dataset.view));$('peopleList').querySelectorAll('[data-message]').forEach(b=>b.onclick=()=>openChat(b.dataset.message));$('peopleList').querySelectorAll('[data-connect]').forEach(b=>b.onclick=()=>sendRequest(b.dataset.connect));$('peopleList').querySelectorAll('[data-accept]').forEach(b=>b.onclick=()=>acceptRequest(b.dataset.accept));$('peopleList').querySelectorAll('[data-cancel-request]').forEach(b=>b.onclick=()=>cancelRequest(b.dataset.cancelRequest));$('peopleList').querySelectorAll('[data-follow]').forEach(b=>b.onclick=()=>toggleFollow(b.dataset.follow,b))}
-async function viewProfile(id){const {data,error}=await sb.from('profiles').select('id,display_name,bio,interests,avatar_url,cover_url,last_seen_at').eq('id',id).single();if(error){alert(error.message);return}activePublic=data;$('publicName').textContent=data.display_name||'CONNECTA member';$('publicBio').textContent=data.bio||'No bio added yet.';$('publicInterests').textContent=Array.isArray(data.interests)?data.interests.join(', '):(data.interests||'Not added yet.');$('publicPresence').textContent=data.last_seen_at&&Date.now()-new Date(data.last_seen_at).getTime()<120000?'● Online':'Offline';$('publicPresence').style.color=$('publicPresence').textContent.includes('Online')?'#55e2a6':'#9aa9c2';$('publicAvatar').src=data.avatar_url||'';$('publicAvatar').style.display=data.avatar_url?'block':'grid';if(!data.avatar_url)$('publicAvatar').alt=initials(data.display_name);$('publicCover').src=data.cover_url||'';$('publicCover').classList.toggle('hidden',!data.cover_url);await sb.from('profile_visits').insert({visitor_id:currentUser.id,visited_id:id});await refreshPublicStats(id);document.querySelectorAll('[id^="page-"]').forEach(e=>e.classList.add('hidden'));$('page-public').classList.remove('hidden')}
-async function refreshPublicStats(id){const s=await getProfileStats(id);$('publicFollowers').textContent=s.followers;$('publicFollowing').textContent=s.following;$('publicViews').textContent=s.views;const [{data:follow,error:followErr},{data:reqs,error:reqErr}]=await Promise.all([sb.from('connecta_follows').select('id').eq('follower_id',currentUser.id).eq('following_id',id).maybeSingle(),sb.from('connection_requests').select('id,requester_id,recipient_id,status').or('and(requester_id.eq.'+currentUser.id+',recipient_id.eq.'+id+'),and(requester_id.eq.'+id+',recipient_id.eq.'+currentUser.id+')').order('id',{ascending:false}).limit(1)]);if(followErr||reqErr){$('publicActionMsg').textContent=(followErr||reqErr).message;return} $('publicFollow').textContent=follow?'Unfollow':'Follow';$('publicFollow').dataset.following=follow?'yes':'no';const r=reqs?.[0];$('publicConnect').disabled=false;if(r?.status==='accepted'){$('publicConnect').textContent='Connected';$('publicConnect').disabled=true;$('publicConnect').dataset.state='accepted'}else if(r?.status==='pending'&&r.requester_id===currentUser.id){$('publicConnect').textContent='Cancel Request';$('publicConnect').dataset.state='outgoing'}else if(r?.status==='pending'&&r.recipient_id===currentUser.id){$('publicConnect').textContent='Accept Request';$('publicConnect').dataset.state='incoming'}else{$('publicConnect').textContent='Connect';$('publicConnect').dataset.state='none'}}
-async function toggleFollow(id,button){if(!currentUser||id===currentUser.id)return;const wasFollowing=button?button.textContent.trim()==='Unfollow':$('publicFollow').dataset.following==='yes';if(button)button.disabled=true;else $('publicFollow').disabled=true;const result=wasFollowing?await sb.from('connecta_follows').delete().eq('follower_id',currentUser.id).eq('following_id',id):await sb.from('connecta_follows').insert({follower_id:currentUser.id,following_id:id});if(button)button.disabled=false;else $('publicFollow').disabled=false;if(result.error){alert('Follow action failed: '+result.error.message);return}if(button)button.textContent=wasFollowing?'Follow':'Unfollow';else await refreshPublicStats(id);await showMyStats()}
-$('publicFollow').onclick=async()=>{if(activePublic)await toggleFollow(activePublic.id,null)};
-$('backExplore').onclick=()=>go('explore');$('publicMessage').onclick=()=>{if(activePublic)openChat(activePublic.id)};$('publicConnect').onclick=async()=>{if(!activePublic)return;const state=$('publicConnect').dataset.state;if(state==='outgoing')await cancelRequest(activePublic.id,true);else if(state==='incoming')await acceptRequest(activePublic.id,true);else if(state==='none')await sendRequest(activePublic.id,true)};
-function notificationLabel(n){const actor=esc(n.actor_name||'A CONNECTA member');if(n.type==='follow')return actor+' started following you.';if(n.type==='connection_request')return actor+' sent you a connection request.';if(n.type==='connection_accepted')return actor+' accepted your connection request.';if(n.type==='message')return actor+' sent you a message.';return 'You have a new notification.'}
-async function loadNotifications(){if(!currentUser)return;const {data,error}=await sb.from('connecta_notifications').select('id,actor_id,type,message,is_read,created_at').eq('recipient_id',currentUser.id).order('created_at',{ascending:false}).limit(60);if(error){$('notificationList').innerHTML='<div class="status">Notifications unavailable: '+esc(error.message)+'</div>';return}const rows=data||[],unread=rows.filter(n=>!n.is_read).length;['notificationBadge','navNotificationBadge'].forEach(id=>{const el=$(id);el.textContent=unread>99?'99+':unread;el.classList.toggle('hidden',unread===0)});if(!rows.length){$('notificationList').innerHTML='<div class="empty">You are all caught up. New activity will appear here.</div>';return}const actorIds=[...new Set(rows.map(n=>n.actor_id).filter(Boolean))];const {data:profiles}=actorIds.length?await sb.from('profiles').select('id,display_name').in('id',actorIds):{data:[]};const names=new Map((profiles||[]).map(x=>[x.id,x.display_name]));$('notificationList').innerHTML=rows.map(n=>'<div class="notification '+(!n.is_read?'unread':'')+'"><div class="avatar">'+esc(initials(names.get(n.actor_id)||'C'))+'</div><div class="nbody"><strong>'+notificationLabel({...n,actor_name:names.get(n.actor_id)})+'</strong><div class="small muted">'+esc(n.message||'')+'</div><div class="ntime">'+new Date(n.created_at).toLocaleString()+'</div></div>'+(!n.is_read?'<button class="btn secondary" data-read="'+n.id+'">Read</button>':'<span class="pill">Read</span>')+'</div>').join('');$('notificationList').querySelectorAll('[data-read]').forEach(b=>b.onclick=async()=>{const {error}=await sb.from('connecta_notifications').update({is_read:true}).eq('id',b.dataset.read).eq('recipient_id',currentUser.id);if(error)alert(error.message);else loadNotifications()})}
-$('markAllRead').onclick=async()=>{if(!currentUser)return;const {error}=await sb.from('connecta_notifications').update({is_read:true}).eq('recipient_id',currentUser.id).eq('is_read',false);if(error)alert(error.message);else loadNotifications()};
-async function sendRequest(id,fromPublic=false){const {error}=await sb.from('connection_requests').insert({requester_id:currentUser.id,recipient_id:id,status:'pending'});if(error){alert(error.message);return}if(fromPublic)await refreshPublicStats(id);await loadPeople()}
-async function cancelRequest(id,fromPublic=false){if(!confirm('Cancel the pending connection request?'))return;const {data,error}=await sb.from('connection_requests').delete().eq('requester_id',currentUser.id).eq('recipient_id',id).eq('status','pending').select('id');if(error){alert('Could not cancel request: '+error.message+' (Database permission may need updating.)');return}if(!data||!data.length){alert('No cancellable pending request was found.');return}if(fromPublic)await refreshPublicStats(id);await loadPeople();if($('page-connections')&&!$('page-connections').classList.contains('hidden'))await loadRequests()}
-async function acceptRequest(id,fromPublic=false){const {error}=await sb.from('connection_requests').update({status:'accepted'}).eq('requester_id',id).eq('recipient_id',currentUser.id).eq('status','pending');if(error){alert(error.message);return}if(fromPublic)await refreshPublicStats(id);await loadPeople();await loadRequests()}
-async function loadRequests(){const {data,error}=await sb.from('connection_requests').select('id,requester_id,recipient_id,status').or('requester_id.eq.'+currentUser.id+',recipient_id.eq.'+currentUser.id).order('id',{ascending:false});if(error){$('requestsList').innerHTML='<div class="status">'+esc(error.message)+'</div>';return}const rows=data||[];if(!rows.length){$('requestsList').innerHTML='<div class="empty">No requests yet.</div>';return}const ids=[...new Set(rows.map(r=>r.requester_id===currentUser.id?r.recipient_id:r.requester_id))];const [{data:profiles},{data:follows}]=await Promise.all([sb.from('profiles').select('id,display_name,avatar_url').in('id',ids),sb.from('connecta_follows').select('following_id').eq('follower_id',currentUser.id)]);const names=new Map((profiles||[]).map(p=>[p.id,p.display_name]));const avatars=new Map((profiles||[]).map(p=>[p.id,p.avatar_url]));const followingSet=new Set((follows||[]).map(f=>f.following_id));$('requestsList').innerHTML=rows.map(r=>{const incoming=r.recipient_id===currentUser.id&&r.status==='pending',outgoing=r.requester_id===currentUser.id&&r.status==='pending',other=r.requester_id===currentUser.id?r.recipient_id:r.requester_id;let action='';if(incoming)action='<button class="btn good" data-accept="'+other+'">Accept</button>';else if(outgoing)action='<button class="btn secondary" data-cancel-request="'+other+'">Cancel Request</button>';else if(r.status==='accepted')action='<span class="pill">Connected</span>';return '<div class="member">'+(avatars.get(other)?'<img class="avatar" src="'+esc(avatars.get(other))+'" alt="">':'<div class="avatar">'+esc(initials(names.get(other)))+'</div>')+'<div class="member-info"><strong>'+esc(names.get(other)||'Member')+'</strong><span class="muted small">'+esc(r.status)+'</span></div><div class="actions">'+action+'<button class="btn good" data-follow="'+other+'">'+(followingSet.has(other)?'Unfollow':'Follow')+'</button></div></div>'}).join('');$('requestsList').querySelectorAll('[data-accept]').forEach(b=>b.onclick=()=>acceptRequest(b.dataset.accept));$('requestsList').querySelectorAll('[data-cancel-request]').forEach(b=>b.onclick=()=>cancelRequest(b.dataset.cancelRequest));$('requestsList').querySelectorAll('[data-follow]').forEach(b=>b.onclick=()=>toggleFollow(b.dataset.follow,b))}
-async function loadInbox(){if(!currentUser)return;const {data,error}=await sb.from('direct_messages').select('sender_id,recipient_id,body,created_at').or('sender_id.eq.'+currentUser.id+',recipient_id.eq.'+currentUser.id).order('created_at',{ascending:false}).limit(100);if(error){$('inboxList').innerHTML='<div class="empty">'+esc(error.message)+'</div>';return}const rows=data||[],ids=[...new Set(rows.map(m=>m.sender_id===currentUser.id?m.recipient_id:m.sender_id))];if(!ids.length){$('inboxList').innerHTML='<div class="empty">No conversations yet.</div>';return}const {data:profiles}=await sb.from('profiles').select('id,display_name').in('id',ids);const names=new Map((profiles||[]).map(p=>[p.id,p.display_name]));$('inboxList').innerHTML=ids.map(id=>'<button data-inbox="'+id+'"><strong>'+esc(names.get(id)||'Member')+'</strong><div class="small muted">Open conversation</div></button>').join('');$('inboxList').querySelectorAll('[data-inbox]').forEach(b=>b.onclick=()=>openChat(b.dataset.inbox,names.get(b.dataset.inbox)))}
-async function openChat(id,name){activePerson=id;const p=peopleCache.find(x=>x.id===id);$('chatHeader').textContent=name||p?.display_name||'Conversation';$('chatForm').classList.remove('hidden');go('messages');await loadChat();if(messagePoll)clearInterval(messagePoll);messagePoll=setInterval(loadChat,5000)}
-async function loadChat(){if(!activePerson)return;const {data,error}=await sb.from('direct_messages').select('id,sender_id,recipient_id,body,created_at').or('and(sender_id.eq.'+currentUser.id+',recipient_id.eq.'+activePerson+'),and(sender_id.eq.'+activePerson+',recipient_id.eq.'+currentUser.id+')').order('created_at',{ascending:true}).limit(150);if(error){$('chatMessages').innerHTML='<div class="empty">'+esc(error.message)+'</div>';return}const rows=data||[];$('chatMessages').innerHTML=rows.length?rows.map(m=>'<div class="bubble '+(m.sender_id===currentUser.id?'mine':'')+'">'+esc(m.body)+'<time>'+new Date(m.created_at).toLocaleString()+'</time></div>').join(''):'<div class="empty">Say hello and start the conversation.</div>';$('chatMessages').scrollTop=$('chatMessages').scrollHeight}
-$('chatForm').onsubmit=async e=>{e.preventDefault();const body=$('chatInput').value.trim();if(!body||!activePerson)return;const {error}=await sb.from('direct_messages').insert({sender_id:currentUser.id,recipient_id:activePerson,body});if(error){alert(error.message);return}$('chatInput').value='';await loadChat();loadInbox()};
-$('refreshPeople').onclick=loadPeople;
-$('saveProfile').onclick=async()=>{const display_name=$('profileName').value.trim();if(!display_name)return notice('profileMsg','Please enter a display name.');const interests=$('profileInterests').value.split(',').map(x=>x.trim()).filter(Boolean);const bio=$('profileBio').value.trim();const {error}=await sb.from('profiles').update({display_name,bio,interests}).eq('id',currentUser.id);if(error)return notice('profileMsg',error.message);$('myNameLabel').textContent=display_name;notice('profileMsg','Profile saved successfully.')};
-async function uploadProfileImage(inputId,column,filePrefix){const file=$(inputId).files[0];if(!file||!currentUser)return;if(!file.type.startsWith('image/'))return notice('profileMsg','Please choose an image file.');if(file.size>5*1024*1024)return notice('profileMsg','Image must be 5 MB or smaller.');notice('profileMsg','Uploading image…');const ext=(file.name.split('.').pop()||'jpg').toLowerCase().replace(/[^a-z0-9]/g,'');const path=currentUser.id+'/'+filePrefix+'-'+Date.now()+'.'+ext;const {error:upErr}=await sb.storage.from('avatars').upload(path,file,{upsert:false,contentType:file.type});if(upErr)return notice('profileMsg','Image upload failed: '+upErr.message);const {data}=sb.storage.from('avatars').getPublicUrl(path);const {error:saveErr}=await sb.from('profiles').update({[column]:data.publicUrl}).eq('id',currentUser.id);if(saveErr)return notice('profileMsg','Image uploaded but profile save failed: '+saveErr.message);if(column==='avatar_url'){$('myAvatar').src=data.publicUrl;$('myAvatar').style.display='block'}else{$('myCover').src=data.publicUrl;$('myCover').classList.remove('hidden')}notice('profileMsg',column==='avatar_url'?'Profile picture saved.':'Cover photo saved.')}
-$('profilePhoto').onchange=()=>uploadProfileImage('profilePhoto','avatar_url','avatar');
-$('coverPhoto').onchange=()=>uploadProfileImage('coverPhoto','cover_url','cover');
-$('copyEmail').onclick=async()=>{try{await navigator.clipboard.writeText('yoursohag16@gmail.com');$('copyEmail').textContent='Copied!'}catch(e){location.href='mailto:yoursohag16@gmail.com'}};
-$('logoutBtn').onclick=async()=>{if(presenceTimer)clearInterval(presenceTimer);if(messagePoll)clearInterval(messagePoll);if(notificationPoll)clearInterval(notificationPoll);await sb.auth.signOut();currentUser=null;setAuthMode()};
-function getGuestSession(){let id=localStorage.getItem('connecta_guest_session');if(!id){id=crypto.randomUUID();localStorage.setItem('connecta_guest_session',id)}return id}
-function guestNameFromEmail(email){return (email.split('@')[0]||'Guest').replace(/[^a-zA-Z0-9_.-]/g,'').slice(0,24)||'Guest'}
-async function guestRpc(name,args={}){const {data,error}=await sb.rpc(name,args);if(error)throw error;return data}
-async function refreshGuestStats(){try{const s=await guestRpc('connecta_guest_stats');$('guestOnline').textContent=s.online_guests;$('guestTotal').textContent=s.total_guests;$('guestOnlineHome').textContent=s.online_guests;$('guestTotalHome').textContent=s.total_guests;$('guestOnlineChat').textContent=s.online_guests;$('guestTotalChat').textContent=s.total_guests}catch(e){['guestOnline','guestTotal','guestOnlineHome','guestTotalHome','guestOnlineChat','guestTotalChat'].forEach(id=>$(id).textContent='—');console.warn('Guest stats:',e.message)}}
-$('guestJoinBtn').onclick=()=>{$('guestEmailModal').classList.remove('hidden');$('guestEmail').focus()};
-$('guestBackLogin').onclick=()=>{if(guestPoll)clearInterval(guestPoll);guestPoll=null;$('appView').classList.add('hidden');$('authView').classList.remove('hidden');$('userMini').textContent=''};
-$('guestModalCancel').onclick=()=>{$('guestEmailModal').classList.add('hidden')};
-$('guestModalCreate').onclick=()=>{$('guestEmailModal').classList.add('hidden');$('createAccountModal').classList.remove('hidden');$('newAccountEmail').value=$('guestEmail').value.trim()};
-$('guestEmailContinue').onclick=async()=>{const email=$('guestEmail').value.trim().toLowerCase();if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))return notice('guestModalMsg','Please enter a valid email address.');guestSession={id:getGuestSession(),email,name:guestNameFromEmail(email)};try{await guestRpc('connecta_guest_heartbeat',{p_session_id:guestSession.id,p_email:email});$('guestEmailModal').classList.add('hidden');go('guestChat');await loadGuestMessages();if(guestPoll)clearInterval(guestPoll);guestPoll=setInterval(async()=>{try{await guestRpc('connecta_guest_heartbeat',{p_session_id:guestSession.id,p_email:guestSession.email});await loadGuestMessages();await refreshGuestStats()}catch(e){console.warn(e.message)}},5000)}catch(e){notice('guestModalMsg','Could not join: '+e.message)}};
-async function loadGuestMessages(){try{const rows=await guestRpc('connecta_guest_messages');$('guestMessages').innerHTML=rows.length?rows.map(m=>'<div class="bubble">'+esc(m.guest_name)+': '+esc(m.body)+'<time>'+new Date(m.created_at).toLocaleTimeString()+'</time></div>').join(''):'<div class="empty">No messages yet. Say hello!</div>';$('guestMessages').scrollTop=$('guestMessages').scrollHeight;await refreshGuestStats()}catch(e){$('guestMessages').innerHTML='<div class="status">Guest chat is not ready yet. Run the Guest Chat SQL setup first. '+esc(e.message)+'</div>'}}
-$('guestChatForm').onsubmit=async e=>{e.preventDefault();if(!guestSession)return;const body=$('guestChatInput').value.trim();if(!body)return;try{await guestRpc('connecta_guest_send_message',{p_session_id:guestSession.id,p_body:body});$('guestChatInput').value='';await loadGuestMessages()}catch(err){alert('Message could not be sent: '+err.message)}};
-$('guestLeave').onclick=()=>{if(guestPoll)clearInterval(guestPoll);guestPoll=null;guestSession=null;go('guestLanding')};
-$('guestCreateAccount').onclick=()=>{$('createAccountModal').classList.remove('hidden');if(guestSession)$('newAccountEmail').value=guestSession.email};
-$('createAccountCancel').onclick=()=>{$('createAccountModal').classList.add('hidden')};
-$('createAccountSubmit').onclick=async()=>{const email=$('newAccountEmail').value.trim(),password=$('newAccountPass').value;if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)||password.length<8)return notice('createAccountMsg','Enter a valid email and password of at least 8 characters.');const {data,error}=await sb.auth.signUp({email,password,options:{data:{display_name:email.split('@')[0]}}});if(error)return notice('createAccountMsg',error.message);$('createAccountModal').classList.add('hidden');if(data.session)await boot(data.user);else{setAuthMode();notice('authMsg','Account created. Check your email to confirm, then log in.')}};
-sb.auth.getSession().then(({data})=>{if(data.session)boot(data.session.user)});sb.auth.onAuthStateChange((event,session)=>{if(event==='SIGNED_OUT'){currentUser=null;setAuthMode()}});
-refreshGuestStats();setInterval(refreshGuestStats,15000);
-
-/* CONNECTA HOME + NEWS FEED */
+<!doctype html>  <html lang="en">  
+<head>  
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">  
+<meta name="theme-color" content="#080d19"><title>CONNECTA — Connect Beyond Limits</title>  
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>  
+<style>  
+:root{--bg:#080d19;--panel:#111a2b;--panel2:#172238;--line:#26334b;--muted:#9aa9c2;--text:#f4f7ff;--accent:#7c6cff;--cyan:#42d7d0;--good:#37c98b}  
+*{box-sizing:border-box}html,body{margin:0;min-height:100%;background:var(--bg);color:var(--text);font-family:Inter,system-ui,-apple-system,Segoe UI,sans-serif}  
+body{padding-bottom:84px}button,input,textarea{font:inherit}button{cursor:pointer;border:0}  
+.wrap{width:min(100%,960px);margin:auto;padding:16px}.top{display:flex;align-items:center;justify-content:space-between;padding:12px 16px;border-bottom:1px solid var(--line);position:sticky;top:0;background:#080d19ed;backdrop-filter:blur(16px);z-index:5}  
+.brand{font-size:22px;font-weight:900;letter-spacing:2px}.brand span{color:var(--cyan)}.sub{color:var(--muted);font-size:12px}  
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:18px;margin:14px 0}.hero{padding:26px 20px;background:radial-gradient(circle at 90% 0,#393078 0,transparent 48%),var(--panel)}  
+h1{font-size:30px;line-height:1.12;margin:0 0 10px}h2{font-size:21px;margin:0 0 6px}h3{font-size:15px;margin:0 0 10px}  
+.muted{color:var(--muted)}.small{font-size:12px}.field{width:100%;padding:13px 14px;border-radius:13px;border:1px solid var(--line);background:#0b1322;color:white;outline:none;margin:7px 0}.field:focus{border-color:var(--accent)}  
+textarea.field{min-height:90px;resize:vertical}.btn{padding:11px 15px;border-radius:12px;background:linear-gradient(135deg,var(--accent),#5d8bff);color:white;font-weight:700}.btn.secondary{background:#202c43;border:1px solid #35445e}.btn.good{background:#123d37;color:#8af0c4;border:1px solid #246b5c}.btn.full{width:100%;margin-top:8px}  
+.row{display:flex;gap:9px;align-items:center}.row>*{min-width:0}.between{justify-content:space-between}.hidden{display:none!important}  
+.tabs{display:flex;gap:8px;overflow:auto;padding:4px 0 10px;scrollbar-width:none}.tabs button{white-space:nowrap;padding:9px 13px;border-radius:99px;background:#172238;color:#b9c5da}.tabs button.active{background:#5145b8;color:white}  
+.member{display:flex;align-items:center;gap:12px;padding:13px 0;border-bottom:1px solid var(--line)}.member:last-child{border:0}  
+.avatar{width:46px;height:46px;flex:0 0 46px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(135deg,#4b4c9f,#1b9e9a);font-weight:800;object-fit:cover}  
+.member-info{flex:1;min-width:0}.member-info strong{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.online{color:#55e2a6;font-size:11px}  
+.actions{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}.actions .btn{padding:8px 10px;font-size:12px}  
+.chat-layout{display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.5fr);gap:12px}.inbox{max-height:390px;overflow:auto}.inbox button{width:100%;text-align:left;background:transparent;color:white;border-bottom:1px solid var(--line);padding:12px 5px}  
+.chatbox{min-width:0}.chat-head{padding:10px;border-bottom:1px solid var(--line);font-weight:700}.chat-messages{height:310px;overflow:auto;padding:12px;display:flex;flex-direction:column;gap:9px}  
+.bubble{max-width:85%;padding:10px 12px;border-radius:15px;background:#202d45;overflow-wrap:anywhere}.bubble.mine{align-self:flex-end;background:#5145b8}.bubble time{display:block;font-size:10px;color:#c1c9dc;margin-top:4px}  
+.chat-send{display:flex;gap:7px;padding:8px}.chat-send input{flex:1;min-width:0;margin:0}  
+.bottomnav{position:fixed;bottom:0;left:0;right:0;z-index:10;background:#0d1525f5;border-top:1px solid var(--line);padding:8px max(8px,env(safe-area-inset-right)) calc(8px + env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-left));display:flex;justify-content:space-around;backdrop-filter:blur(16px)}  
+.bottomnav button{background:none;color:#9eacc4;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:10px;padding:5px 9px}.bottomnav button b{font-size:19px;font-weight:500}.bottomnav button.active{color:#a99eff}  
+.status{padding:10px 12px;border-radius:12px;background:#16243a;color:#cbd6e9;margin:10px 0;font-size:13px}.empty{text-align:center;padding:25px 12px;color:var(--muted)}  
+.pill{font-size:11px;color:#a9b8d1;border:1px solid var(--line);padding:6px 8px;border-radius:99px}.notify-badge{display:inline-grid;place-items:center;min-width:17px;height:17px;padding:0 4px;border-radius:99px;background:#ef5575;color:white;font-size:10px;font-weight:800;margin-left:3px}.notification{display:flex;gap:10px;align-items:flex-start;padding:13px 4px;border-bottom:1px solid var(--line)}.notification.unread{background:#151f35}.notification .nbody{flex:1;min-width:0}.notification .ntime{font-size:11px;color:var(--muted);margin-top:4px}  
+.profile-head{display:flex;align-items:center;gap:14px;margin:10px 0 18px}.profile-head .avatar{width:76px;height:76px;flex-basis:76px;font-size:25px}  
+.profile-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.profile-grid .field{margin:4px 0}  
+.link-btn{background:none;color:#a99eff;padding:0;text-decoration:underline}.info-card{padding:14px;background:#0c1525;border:1px solid var(--line);border-radius:14px;margin-top:10px}  
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:16px}.stat{padding:15px;border-radius:15px;background:#0c1525;border:1px solid var(--line)}.stat strong{display:block;font-size:27px;color:var(--cyan);margin-top:3px}  
+.cover{height:180px;width:100%;border-radius:15px;background:linear-gradient(120deg,#27245c,#145c62);object-fit:cover;margin:10px 0}.cover-empty{height:130px;border-radius:15px;background:linear-gradient(120deg,#27245c,#145c62);margin:10px 0}  
+.guest-chat{border:1px solid var(--line);border-radius:15px;overflow:hidden;margin-top:12px}.guest-chat .chat-messages{height:52vh;min-height:260px;max-height:520px}.guest-top{padding:12px;background:#0d1729;border-bottom:1px solid var(--line)}  
+.modal-backdrop{position:fixed;inset:0;background:#000b;z-index:30;display:grid;place-items:center;padding:18px}.modal{width:min(100%,420px);background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:20px;box-shadow:0 20px 80px #0009}  
+.feed-composer{background:#0c1525;border:1px solid var(--line);border-radius:16px;padding:13px;margin:14px 0}  
+.feed-composer textarea{min-height:86px}  
+.feed-card{background:#0c1525;border:1px solid var(--line);border-radius:16px;padding:14px;margin:12px 0}  
+.feed-head{display:flex;align-items:center;gap:10px}  
+.feed-head .member-info{flex:1}  
+.feed-media{width:100%;max-height:520px;object-fit:contain;background:#050a13;border-radius:12px;margin-top:10px}  
+.feed-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}  
+.feed-actions button{padding:8px 11px;font-size:12px}  
+.feed-comment{padding:9px 10px;background:#121e32;border-radius:11px;margin:7px 0;font-size:13px;overflow-wrap:anywhere}  
+.feed-reply{margin-left:22px}  
+.feed-meta{color:var(--muted);font-size:11px;margin-top:3px}  
+@media(max-width:650px){body{padding-bottom:82px}.wrap{padding:10px}.top{padding:11px 14px}.panel{padding:15px;border-radius:17px;margin:10px 0}.hero{padding:23px 17px}h1{font-size:27px}.chat-layout{grid-template-columns:minmax(0,1fr);gap:8px}.inbox{display:flex;gap:7px;max-height:none;overflow-x:auto;padding-bottom:5px}.inbox button{flex:0 0 125px;border:1px solid var(--line);border-radius:12px;padding:10px;background:#121d30}.chat-messages{height:48vh;min-height:220px;max-height:430px}.chatbox{border:1px solid var(--line);border-radius:14px;overflow:hidden}.actions{gap:5px}.actions .btn{padding:8px 9px}.member{gap:9px}.member-info strong{font-size:13px}.avatar{width:40px;height:40px;flex-basis:40px}.bottomnav button{padding:5px 7px}.profile-grid{grid-template-columns:1fr}.stats{grid-template-columns:1fr 1fr}}  
+</style>  
+</head>  
+<body>  
+<header class="top"><div><div class="brand">CONNECT<span>A</span></div><div class="sub">Connect beyond limits</div></div><div id="userMini" class="small muted"></div></header>  
+<main class="wrap">  
+<section id="authView" class="panel hero"><div class="sub">A NEW WAY TO CONNECT</div><h1>Meet people.<br><span style="color:var(--cyan)">Start a conversation.</span></h1><p class="muted">Talk first. Connect if you both want to. CONNECTA is free to use.</p><div id="authMsg" class="status hidden"></div><input id="authEmail" class="field" type="email" placeholder="Email address"><input id="authPass" class="field" type="password" placeholder="Password (min 8 characters)"><button id="loginBtn" class="btn full">Log in</button><button id="signupBtn" class="btn secondary full">Create free account</button><button class="btn secondary full" data-goto="guestLanding">Continue as Guest</button><p class="small muted">Use the email and password you registered with. Guest chat does not require an account.</p></section>  
+<div id="appView" class="hidden">  
+<section class="hero panel"><div class="sub">WELCOME TO CONNECTA</div><h1>Connection starts<br>with a conversation.</h1><p class="muted">Discover people and message them directly. No connection request needed to chat.</p><div class="row"><span class="pill" id="onlineCount">Checking online…</span><span class="pill">Free for everyone</span></div><div id="onlinePreview" class="small muted" style="margin-top:10px">Loading active members…</div></section>  
+<div class="tabs" id="tabs"><button class="active" data-page="home">Home</button><button data-page="explore">Explore</button><button data-page="messages">Messages</button><button data-page="notifications">Notifications <span id="notificationBadge" class="notify-badge hidden">0</span></button><button data-page="connections">Connections</button><button data-page="profile">Profile</button><button data-page="about">About</button><button data-page="contact">Contact</button><button data-page="guestLanding">Guest Chat</button></div>  
+<section id="page-home" class="panel">  
+<h2>Your space to connect</h2>  
+<p class="muted">Browse members, visit profiles, start a private chat, and choose when to connect.</p>  
+<button class="btn" data-goto="explore">Explore people</button>  
+<div class="stats"><div class="stat"><span class="small muted">GUESTS ONLINE NOW</span><strong id="guestOnlineHome">—</strong></div><div class="stat"><span class="small muted">TOTAL GUEST VISITS</span><strong id="guestTotalHome">—</strong></div></div>  
+<p class="small muted">Guest statistics update automatically. Total visits count unique guest browser sessions.</p>  
+<button class="btn secondary" data-goto="guestLanding">Open Guest Live Chat</button>  
+<div id="feedArea">  
+<div class="row between" style="margin-top:24px">  
+<div><h2>CONNECTA News Feed</h2><p class="muted small">Share updates, photos and videos with members.</p></div>  
+<button class="btn secondary" id="feedRefresh">Refresh</button>  
+</div>  
+<div class="feed-composer">  
+<textarea id="feedText" class="field" maxlength="5000" placeholder="What's on your mind?"></textarea>  
+<input id="feedMedia" class="field" type="file" accept="image/*,video/*">  
+<div class="row between"><span class="small muted">Text, image or video · Max media 50 MB</span><button class="btn" id="feedPublish">Publish</button></div>  
+<div id="feedMessage" class="status hidden"></div>  
+</div>  
+<div id="feedList"><div class="empty">Loading posts…</div></div>  
+</div>  
+</section>  
+<section id="page-explore" class="panel hidden"><div class="row between"><div><h2>Explore people</h2><div class="muted small">Visit profiles or message anyone without adding first.</div></div><button class="btn secondary" id="refreshPeople">Refresh</button></div><div id="peopleList"><div class="empty">Loading members…</div></div></section>  
+<section id="page-profile" class="panel hidden"><h2>Your profile</h2><img id="myCover" class="cover hidden" alt="Your cover photo"><div class="profile-head"><img id="myAvatar" class="avatar" alt="Your profile photo"><div><strong id="myNameLabel">Your profile</strong><div class="small muted">Your public profile</div></div></div><div class="stats"><div class="stat"><span class="small muted">FOLLOWERS</span><strong id="myFollowers">0</strong></div><div class="stat"><span class="small muted">FOLLOWING</span><strong id="myFollowing">0</strong></div><div class="stat"><span class="small muted">PROFILE VIEWS</span><strong id="myViews">0</strong></div></div>  
+<label class="small muted">Cover photo</label><input id="coverPhoto" class="field" type="file" accept="image/*"><label class="small muted">Profile picture</label><input id="profilePhoto" class="field" type="file" accept="image/*"><div class="profile-grid"><div><label class="small muted">Display name</label><input id="profileName" class="field" maxlength="60" placeholder="Your name"></div><div><label class="small muted">Interests (comma separated)</label><input id="profileInterests" class="field" maxlength="240" placeholder="Music, travel, games"></div></div><label class="small muted">About / Bio</label><textarea id="profileBio" class="field" maxlength="500" placeholder="Tell people a little about yourself…"></textarea><button id="saveProfile" class="btn">Save profile</button><button id="logoutBtn" class="btn secondary" style="float:right">Log out</button><div id="profileMsg" class="status hidden"></div></section>  
+<section id="page-messages" class="panel hidden"><h2>Messages</h2><p class="muted small">Your private conversations.</p><div class="chat-layout"><div><h3>Inbox</h3><div id="inboxList" class="inbox"><div class="empty">No conversations yet.</div></div></div><div class="chatbox"><div id="chatHeader" class="chat-head">Select a conversation</div><div id="chatMessages" class="chat-messages"><div class="empty">Choose a person from Explore and tap Message.</div></div><form id="chatForm" class="chat-send hidden"><input id="chatInput" class="field" maxlength="2000" placeholder="Write a message…"><button class="btn">Send</button></form></div></div></section>  
+<section id="page-notifications" class="panel hidden"><div class="row between"><div><h2>Notifications</h2><p class="muted small">Your follows, connection requests and new messages.</p></div><button id="markAllRead" class="btn secondary">Mark all read</button></div><div id="notificationList"><div class="empty">Loading notifications…</div></div></section>  
+<section id="page-connections" class="panel hidden"><h2>Connection requests</h2><div id="requestsList"><div class="empty">Loading…</div></div></section>  
+<section id="page-about" class="panel hidden"><div class="sub">ABOUT US</div><h2>About CONNECTA</h2><p class="muted">CONNECTA is a free community platform built to make meeting people and starting conversations simple. Explore public profiles, discover shared interests, chat directly, and choose when you want to build a connection.</p><div class="info-card"><strong>Free for everyone</strong><p class="muted small">Core CONNECTA features are intended to remain free to use.</p></div></section>  
+<section id="page-contact" class="panel hidden"><div class="sub">GET IN TOUCH</div><h2>Contact CONNECTA</h2><p class="muted">Questions, feedback or support requests? Email our team.</p><div class="info-card"><strong>Email</strong><p><a style="color:var(--cyan)" href="mailto:yoursohag16@gmail.com">yoursohag16@gmail.com</a></p><button class="btn secondary" id="copyEmail">Copy email</button></div></section>  
+<section id="page-public" class="panel hidden"><button class="link-btn" id="backExplore">← Back to Explore</button><img id="publicCover" class="cover hidden" alt="Cover photo"><div class="profile-head"><img id="publicAvatar" class="avatar" alt="Member photo"><div><h2 id="publicName">Member profile</h2><div id="publicPresence" class="small muted"></div></div></div><div class="stats"><div class="stat"><span class="small muted">FOLLOWERS</span><strong id="publicFollowers">0</strong></div><div class="stat"><span class="small muted">FOLLOWING</span><strong id="publicFollowing">0</strong></div><div class="stat"><span class="small muted">PROFILE VIEWS</span><strong id="publicViews">0</strong></div></div><div class="info-card"><strong>About</strong><p id="publicBio" class="muted">No bio added yet.</p></div><div class="info-card"><strong>Interests</strong><p id="publicInterests" class="muted">Not added yet.</p></div><div class="row" style="margin-top:14px;flex-wrap:wrap"><button class="btn good" id="publicFollow">Follow</button><button class="btn" id="publicMessage">Message</button><button class="btn secondary" id="publicConnect">Connect</button></div><div id="publicActionMsg" class="small muted" style="margin-top:8px"></div></section>  
+<section id="page-guestLanding" class="panel hidden"><div class="sub">OPEN COMMUNITY CHAT</div><h2>Guest Live Chat</h2><p class="muted">Join the public room with your email. No password, OTP or account required. Your email is private and is never shown in chat.</p><div class="stats"><div class="stat"><span class="small muted">GUESTS ONLINE</span><strong id="guestOnline">—</strong></div><div class="stat"><span class="small muted">TOTAL GUEST VISITS</span><strong id="guestTotal">—</strong></div></div><button id="guestJoinBtn" class="btn full">Join Guest Live Chat</button><button class="btn secondary full" id="guestBackLogin">Back to Log in</button><div class="small muted" style="margin-top:9px">Already a member? Log in to use private messages.</div></section>  
+<section id="page-guestChat" class="panel hidden"><div class="row between"><div><div class="sub">PUBLIC ROOM</div><h2>Guest Live Chat</h2></div><button class="btn secondary" id="guestLeave">Leave</button></div><div class="row"><span class="pill">● <span id="guestOnlineChat">0</span> online</span><span class="pill"><span id="guestTotalChat">0</span> total visits</span></div><div class="guest-chat"><div class="guest-top small muted">Be respectful. Do not share private information.</div><div id="guestMessages" class="chat-messages"><div class="empty">Loading chat…</div></div><form id="guestChatForm" class="chat-send"><input id="guestChatInput" class="field" maxlength="1000" placeholder="Write to everyone…" required><button class="btn">Send</button></form></div><button class="btn secondary full" id="guestCreateAccount">Create a CONNECTA account</button></section>  
+</div></main>  
+<nav id="bottomNav" class="bottomnav hidden"><button class="active" data-page="home"><b>⌂</b>Home</button><button data-page="explore"><b>⌕</b>Explore</button><button data-page="messages"><b>▤</b>Messages</button><button data-page="notifications"><b>♧</b>Alerts <span id="navNotificationBadge" class="notify-badge hidden">0</span></button><button data-page="connections"><b>♡</b>Connect</button><button data-page="profile"><b>☻</b>Profile</button><button data-page="guestLanding"><b>☷</b>Guest</button></nav>  
+<div id="guestEmailModal" class="modal-backdrop hidden"><div class="modal"><div class="sub">GUEST ACCESS</div><h2>Join the conversation</h2><p class="muted small">Enter your email to join. No verification or password is required. Your email stays private.</p><input id="guestEmail" class="field" type="email" autocomplete="email" placeholder="Your email address"><div id="guestModalMsg" class="status hidden"></div><button id="guestEmailContinue" class="btn full">Continue to chat</button><button class="btn secondary full" id="guestModalCreate">Create an account instead</button><button class="link-btn" id="guestModalCancel" style="margin-top:12px">Cancel</button></div></div>  
+<div id="createAccountModal" class="modal-backdrop hidden"><div class="modal"><div class="sub">BECOME A MEMBER</div><h2>Create your CONNECTA account</h2><p class="muted small">Use your email and choose a password. Your guest chat identity remains separate.</p><input id="newAccountEmail" class="field" type="email" placeholder="Email address"><input id="newAccountPass" class="field" type="password" minlength="8" placeholder="Password (min 8 characters)"><div id="createAccountMsg" class="status hidden"></div><button id="createAccountSubmit" class="btn full">Create free account</button><button class="link-btn" id="createAccountCancel" style="margin-top:12px">Cancel</button></div></div>  
+<script>  
+const SUPABASE_URL='https://oopjkeqsnkacbddyzkrx.supabase.co';  
+const SUPABASE_KEY='sb_publishable_KB4n3kHma5Oj8muQQItyWg__BYdbwR8';  
+const sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);  
+let currentUser=null,activePerson=null,peopleCache=[],messagePoll=null,presenceTimer=null,activePublic=null,guestPoll=null,guestSession=null,notificationPoll=null;  
+const $=id=>document.getElementById(id);  
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));  
+function notice(id,msg){$(id).textContent=msg;$(id).classList.remove('hidden')}  
+function initials(name){return (name||'M').trim().slice(0,1).toUpperCase()}  
+function setAuthMode(){$('authView').classList.remove('hidden');$('appView').classList.add('hidden');$('bottomNav').classList.add('hidden')}  
+function setAppMode(){$('authView').classList.add('hidden');$('appView').classList.remove('hidden');$('bottomNav').classList.remove('hidden');$('userMini').textContent=currentUser.email||''}  
+function go(page){if((page==='guestLanding'||page==='guestChat')&&!currentUser){$('authView').classList.add('hidden');$('appView').classList.remove('hidden');$('bottomNav').classList.add('hidden');$('userMini').textContent='Guest mode'}else if(!currentUser){setAuthMode();return}document.querySelectorAll('[id^="page-"]').forEach(e=>e.classList.add('hidden'));$('page-'+page).classList.remove('hidden');document.querySelectorAll('[data-page]').forEach(b=>b.classList.toggle('active',b.dataset.page===page));if(page==='home')loadConnectaFeed();if(page==='explore')loadPeople();if(page==='connections')loadRequests();if(page==='messages')loadInbox();if(page==='notifications')loadNotifications();if(page==='profile')loadMyProfile();if(page==='guestLanding')refreshGuestStats()}  
+document.querySelectorAll('[data-page]').forEach(b=>b.addEventListener('click',()=>go(b.dataset.page)));  
+document.querySelectorAll('[data-goto]').forEach(b=>b.addEventListener('click',()=>go(b.dataset.goto)));  
+$('loginBtn').onclick=async()=>{const {data,error}=await sb.auth.signInWithPassword({email:$('authEmail').value.trim(),password:$('authPass').value});if(error)return notice('authMsg',error.message);await boot(data.user)};  
+$('signupBtn').onclick=async()=>{const email=$('authEmail').value.trim(),password=$('authPass').value;if(!email||password.length<8)return notice('authMsg','Enter a valid email and password of at least 8 characters.');const {data,error}=await sb.auth.signUp({email,password,options:{data:{display_name:email.split('@')[0]}}});if(error)return notice('authMsg',error.message);if(data.session)await boot(data.user);else notice('authMsg','Account created. Check your email to confirm, then log in.')};  
+async function boot(user){currentUser=user;setAppMode();await ensureProfile();await loadMyProfile();await loadNotifications();if(notificationPoll)clearInterval(notificationPoll);notificationPoll=setInterval(loadNotifications,15000);await updatePresence();await loadOnlineMembers();await loadPeople();if(presenceTimer)clearInterval(presenceTimer);presenceTimer=setInterval(async()=>{await updatePresence();await loadOnlineMembers()},45000);go('home')}  
+async function ensureProfile(){const {data}=await sb.from('profiles').select('id').eq('id',currentUser.id).maybeSingle();if(!data)await sb.from('profiles').insert({id:currentUser.id,display_name:currentUser.user_metadata?.display_name||currentUser.email.split('@')[0]})}  
+async function updatePresence(){if(!currentUser)return;const {error}=await sb.from('profiles').update({last_seen_at:new Date().toISOString()}).eq('id',currentUser.id);if(error)console.warn('Presence update:',error.message)}  
+async function loadOnlineMembers(){if(!currentUser)return;const cutoff=new Date(Date.now()-120000).toISOString();const {data,error}=await sb.from('profiles').select('id,display_name,avatar_url,last_seen_at').gte('last_seen_at',cutoff).order('last_seen_at',{ascending:false}).limit(50);if(error){$('onlineCount').textContent='Online status unavailable';$('onlinePreview').textContent=error.message;return}const rows=data||[];$('onlineCount').textContent=rows.length+' online now';$('onlinePreview').innerHTML=rows.length?'<strong>Online now:</strong> '+rows.map(p=>esc(p.display_name||'Member')).join(' · '):'No one else is online right now.'}  
+async function getProfileStats(id){const [f1,f2,v]=await Promise.all([sb.from('connecta_follows').select('id',{count:'exact',head:true}).eq('following_id',id),sb.from('connecta_follows').select('id',{count:'exact',head:true}).eq('follower_id',id),sb.from('profile_visits').select('id',{count:'exact',head:true}).eq('visited_id',id)]);return {followers:f1.count??0,following:f2.count??0,views:v.count??0,error:f1.error||f2.error||v.error}}  
+async function showMyStats(){const s=await getProfileStats(currentUser.id);$('myFollowers').textContent=s.followers;$('myFollowing').textContent=s.following;$('myViews').textContent=s.views;if(s.error)console.warn('Profile stats:',s.error.message)}  
+async function loadMyProfile(){if(!currentUser)return;const {data,error}=await sb.from('profiles').select('display_name,bio,interests,avatar_url,cover_url').eq('id',currentUser.id).maybeSingle();if(error){notice('profileMsg',error.message);return}const p=data||{};$('profileName').value=p.display_name||currentUser.user_metadata?.display_name||'';$('profileBio').value=p.bio||'';$('profileInterests').value=Array.isArray(p.interests)?p.interests.join(', '):(p.interests||'');$('myNameLabel').textContent=p.display_name||'Your profile';$('myAvatar').src=p.avatar_url||'';$('myAvatar').style.display=p.avatar_url?'block':'none';if(!p.avatar_url){$('myAvatar').style.display='grid';$('myAvatar').alt=initials(p.display_name)}$('myCover').src=p.cover_url||'';$('myCover').classList.toggle('hidden',!p.cover_url);await showMyStats()}  
+async function loadPeople(){if(!currentUser)return;$('peopleList').innerHTML='<div class="empty">Loading members…</div>';const {data,error}=await sb.from('profiles').select('id,display_name,bio,interests,avatar_url,last_seen_at').neq('id',currentUser.id).order('display_name').limit(100);if(error){$('peopleList').innerHTML='<div class="status">Could not load members: '+esc(error.message)+'</div>';return}peopleCache=data||[];const [{data:reqs,error:reqErr},{data:follows,error:followErr}]=await Promise.all([sb.from('connection_requests').select('id,requester_id,recipient_id,status').or('requester_id.eq.'+currentUser.id+',recipient_id.eq.'+currentUser.id),sb.from('connecta_follows').select('following_id').eq('follower_id',currentUser.id)]);if(reqErr||followErr){$('peopleList').innerHTML='<div class="status">Could not load follow/request status: '+esc((reqErr||followErr).message)+'</div>';return}const reqMap=new Map();(reqs||[]).forEach(r=>{const other=r.requester_id===currentUser.id?r.recipient_id:r.requester_id;const old=reqMap.get(other);if(!old||Number(r.id)>Number(old.id))reqMap.set(other,r)});const followingSet=new Set((follows||[]).map(f=>f.following_id));if(!peopleCache.length){$('peopleList').innerHTML='<div class="empty">No other members found yet.</div>';return}  
+$('peopleList').innerHTML=peopleCache.map(p=>{const r=reqMap.get(p.id),online=p.last_seen_at&&Date.now()-new Date(p.last_seen_at).getTime()<120000;let connect='';if(r?.status==='accepted')connect='<span class="pill">Connected</span>';else if(r?.status==='pending'&&r.requester_id===currentUser.id)connect='<button class="btn secondary" data-cancel-request="'+p.id+'">Cancel Request</button>';else if(r?.status==='pending'&&r.recipient_id===currentUser.id)connect='<button class="btn good" data-accept="'+p.id+'">Accept</button>';else connect='<button class="btn secondary" data-connect="'+p.id+'">Connect</button>';const follow=followingSet.has(p.id)?'Unfollow':'Follow';return '<div class="member">'+(p.avatar_url?'<img class="avatar" src="'+esc(p.avatar_url)+'" alt="">':'<div class="avatar">'+esc(initials(p.display_name))+'</div>')+'<div class="member-info"><strong>'+esc(p.display_name||'CONNECTA member')+'</strong><span class="'+(online?'online':'muted small')+'">'+(online?'● Online':'Offline')+'</span></div><div class="actions"><button class="btn secondary" data-view="'+p.id+'">View</button><button class="btn good" data-follow="'+p.id+'">'+follow+'</button>'+connect+'<button class="btn" data-message="'+p.id+'">Message</button></div></div>'}).join('');  
+$('peopleList').querySelectorAll('[data-view]').forEach(b=>b.onclick=()=>viewProfile(b.dataset.view));$('peopleList').querySelectorAll('[data-message]').forEach(b=>b.onclick=()=>openChat(b.dataset.message));$('peopleList').querySelectorAll('[data-connect]').forEach(b=>b.onclick=()=>sendRequest(b.dataset.connect));$('peopleList').querySelectorAll('[data-accept]').forEach(b=>b.onclick=()=>acceptRequest(b.dataset.accept));$('peopleList').querySelectorAll('[data-cancel-request]').forEach(b=>b.onclick=()=>cancelRequest(b.dataset.cancelRequest));$('peopleList').querySelectorAll('[data-follow]').forEach(b=>b.onclick=()=>toggleFollow(b.dataset.follow,b))}  
+async function viewProfile(id){const {data,error}=await sb.from('profiles').select('id,display_name,bio,interests,avatar_url,cover_url,last_seen_at').eq('id',id).single();if(error){alert(error.message);return}activePublic=data;$('publicName').textContent=data.display_name||'CONNECTA member';$('publicBio').textContent=data.bio||'No bio added yet.';$('publicInterests').textContent=Array.isArray(data.interests)?data.interests.join(', '):(data.interests||'Not added yet.');$('publicPresence').textContent=data.last_seen_at&&Date.now()-new Date(data.last_seen_at).getTime()<120000?'● Online':'Offline';$('publicPresence').style.color=$('publicPresence').textContent.includes('Online')?'#55e2a6':'#9aa9c2';$('publicAvatar').src=data.avatar_url||'';$('publicAvatar').style.display=data.avatar_url?'block':'grid';if(!data.avatar_url)$('publicAvatar').alt=initials(data.display_name);$('publicCover').src=data.cover_url||'';$('publicCover').classList.toggle('hidden',!data.cover_url);await sb.from('profile_visits').insert({visitor_id:currentUser.id,visited_id:id});await refreshPublicStats(id);document.querySelectorAll('[id^="page-"]').forEach(e=>e.classList.add('hidden'));$('page-public').classList.remove('hidden')}  
+async function refreshPublicStats(id){const s=await getProfileStats(id);$('publicFollowers').textContent=s.followers;$('publicFollowing').textContent=s.following;$('publicViews').textContent=s.views;const [{data:follow,error:followErr},{data:reqs,error:reqErr}]=await Promise.all([sb.from('connecta_follows').select('id').eq('follower_id',currentUser.id).eq('following_id',id).maybeSingle(),sb.from('connection_requests').select('id,requester_id,recipient_id,status').or('and(requester_id.eq.'+currentUser.id+',recipient_id.eq.'+id+'),and(requester_id.eq.'+id+',recipient_id.eq.'+currentUser.id+')').order('id',{ascending:false}).limit(1)]);if(followErr||reqErr){$('publicActionMsg').textContent=(followErr||reqErr).message;return} $('publicFollow').textContent=follow?'Unfollow':'Follow';$('publicFollow').dataset.following=follow?'yes':'no';const r=reqs?.[0];$('publicConnect').disabled=false;if(r?.status==='accepted'){$('publicConnect').textContent='Connected';$('publicConnect').disabled=true;$('publicConnect').dataset.state='accepted'}else if(r?.status==='pending'&&r.requester_id===currentUser.id){$('publicConnect').textContent='Cancel Request';$('publicConnect').dataset.state='outgoing'}else if(r?.status==='pending'&&r.recipient_id===currentUser.id){$('publicConnect').textContent='Accept Request';$('publicConnect').dataset.state='incoming'}else{$('publicConnect').textContent='Connect';$('publicConnect').dataset.state='none'}}  
+async function toggleFollow(id,button){if(!currentUser||id===currentUser.id)return;const wasFollowing=button?button.textContent.trim()==='Unfollow':$('publicFollow').dataset.following==='yes';if(button)button.disabled=true;else $('publicFollow').disabled=true;const result=wasFollowing?await sb.from('connecta_follows').delete().eq('follower_id',currentUser.id).eq('following_id',id):await sb.from('connecta_follows').insert({follower_id:currentUser.id,following_id:id});if(button)button.disabled=false;else $('publicFollow').disabled=false;if(result.error){alert('Follow action failed: '+result.error.message);return}if(button)button.textContent=wasFollowing?'Follow':'Unfollow';else await refreshPublicStats(id);await showMyStats()}  
+$('publicFollow').onclick=async()=>{if(activePublic)await toggleFollow(activePublic.id,null)};  
+$('backExplore').onclick=()=>go('explore');$('publicMessage').onclick=()=>{if(activePublic)openChat(activePublic.id)};$('publicConnect').onclick=async()=>{if(!activePublic)return;const state=$('publicConnect').dataset.state;if(state==='outgoing')await cancelRequest(activePublic.id,true);else if(state==='incoming')await acceptRequest(activePublic.id,true);else if(state==='none')await sendRequest(activePublic.id,true)};  
+function notificationLabel(n){const actor=esc(n.actor_name||'A CONNECTA member');if(n.type==='follow')return actor+' started following you.';if(n.type==='connection_request')return actor+' sent you a connection request.';if(n.type==='connection_accepted')return actor+' accepted your connection request.';if(n.type==='message')return actor+' sent you a message.';return 'You have a new notification.'}  
+async function loadNotifications(){if(!currentUser)return;const {data,error}=await sb.from('connecta_notifications').select('id,actor_id,type,message,is_read,created_at').eq('recipient_id',currentUser.id).order('created_at',{ascending:false}).limit(60);if(error){$('notificationList').innerHTML='<div class="status">Notifications unavailable: '+esc(error.message)+'</div>';return}const rows=data||[],unread=rows.filter(n=>!n.is_read).length;['notificationBadge','navNotificationBadge'].forEach(id=>{const el=$(id);el.textContent=unread>99?'99+':unread;el.classList.toggle('hidden',unread===0)});if(!rows.length){$('notificationList').innerHTML='<div class="empty">You are all caught up. New activity will appear here.</div>';return}const actorIds=[...new Set(rows.map(n=>n.actor_id).filter(Boolean))];const {data:profiles}=actorIds.length?await sb.from('profiles').select('id,display_name').in('id',actorIds):{data:[]};const names=new Map((profiles||[]).map(x=>[x.id,x.display_name]));$('notificationList').innerHTML=rows.map(n=>'<div class="notification '+(!n.is_read?'unread':'')+'"><div class="avatar">'+esc(initials(names.get(n.actor_id)||'C'))+'</div><div class="nbody"><strong>'+notificationLabel({...n,actor_name:names.get(n.actor_id)})+'</strong><div class="small muted">'+esc(n.message||'')+'</div><div class="ntime">'+new Date(n.created_at).toLocaleString()+'</div></div>'+(!n.is_read?'<button class="btn secondary" data-read="'+n.id+'">Read</button>':'<span class="pill">Read</span>')+'</div>').join('');$('notificationList').querySelectorAll('[data-read]').forEach(b=>b.onclick=async()=>{const {error}=await sb.from('connecta_notifications').update({is_read:true}).eq('id',b.dataset.read).eq('recipient_id',currentUser.id);if(error)alert(error.message);else loadNotifications()})}  
+$('markAllRead').onclick=async()=>{if(!currentUser)return;const {error}=await sb.from('connecta_notifications').update({is_read:true}).eq('recipient_id',currentUser.id).eq('is_read',false);if(error)alert(error.message);else loadNotifications()};  
+async function sendRequest(id,fromPublic=false){const {error}=await sb.from('connection_requests').insert({requester_id:currentUser.id,recipient_id:id,status:'pending'});if(error){alert(error.message);return}if(fromPublic)await refreshPublicStats(id);await loadPeople()}  
+async function cancelRequest(id,fromPublic=false){if(!confirm('Cancel the pending connection request?'))return;const {data,error}=await sb.from('connection_requests').delete().eq('requester_id',currentUser.id).eq('recipient_id',id).eq('status','pending').select('id');if(error){alert('Could not cancel request: '+error.message+' (Database permission may need updating.)');return}if(!data||!data.length){alert('No cancellable pending request was found.');return}if(fromPublic)await refreshPublicStats(id);await loadPeople();if($('page-connections')&&!$('page-connections').classList.contains('hidden'))await loadRequests()}  
+async function acceptRequest(id,fromPublic=false){const {error}=await sb.from('connection_requests').update({status:'accepted'}).eq('requester_id',id).eq('recipient_id',currentUser.id).eq('status','pending');if(error){alert(error.message);return}if(fromPublic)await refreshPublicStats(id);await loadPeople();await loadRequests()}  
+async function loadRequests(){const {data,error}=await sb.from('connection_requests').select('id,requester_id,recipient_id,status').or('requester_id.eq.'+currentUser.id+',recipient_id.eq.'+currentUser.id).order('id',{ascending:false});if(error){$('requestsList').innerHTML='<div class="status">'+esc(error.message)+'</div>';return}const rows=data||[];if(!rows.length){$('requestsList').innerHTML='<div class="empty">No requests yet.</div>';return}const ids=[...new Set(rows.map(r=>r.requester_id===currentUser.id?r.recipient_id:r.requester_id))];const [{data:profiles},{data:follows}]=await Promise.all([sb.from('profiles').select('id,display_name,avatar_url').in('id',ids),sb.from('connecta_follows').select('following_id').eq('follower_id',currentUser.id)]);const names=new Map((profiles||[]).map(p=>[p.id,p.display_name]));const avatars=new Map((profiles||[]).map(p=>[p.id,p.avatar_url]));const followingSet=new Set((follows||[]).map(f=>f.following_id));$('requestsList').innerHTML=rows.map(r=>{const incoming=r.recipient_id===currentUser.id&&r.status==='pending',outgoing=r.requester_id===currentUser.id&&r.status==='pending',other=r.requester_id===currentUser.id?r.recipient_id:r.requester_id;let action='';if(incoming)action='<button class="btn good" data-accept="'+other+'">Accept</button>';else if(outgoing)action='<button class="btn secondary" data-cancel-request="'+other+'">Cancel Request</button>';else if(r.status==='accepted')action='<span class="pill">Connected</span>';return '<div class="member">'+(avatars.get(other)?'<img class="avatar" src="'+esc(avatars.get(other))+'" alt="">':'<div class="avatar">'+esc(initials(names.get(other)))+'</div>')+'<div class="member-info"><strong>'+esc(names.get(other)||'Member')+'</strong><span class="muted small">'+esc(r.status)+'</span></div><div class="actions">'+action+'<button class="btn good" data-follow="'+other+'">'+(followingSet.has(other)?'Unfollow':'Follow')+'</button></div></div>'}).join('');$('requestsList').querySelectorAll('[data-accept]').forEach(b=>b.onclick=()=>acceptRequest(b.dataset.accept));$('requestsList').querySelectorAll('[data-cancel-request]').forEach(b=>b.onclick=()=>cancelRequest(b.dataset.cancelRequest));$('requestsList').querySelectorAll('[data-follow]').forEach(b=>b.onclick=()=>toggleFollow(b.dataset.follow,b))}  
+async function loadInbox(){if(!currentUser)return;const {data,error}=await sb.from('direct_messages').select('sender_id,recipient_id,body,created_at').or('sender_id.eq.'+currentUser.id+',recipient_id.eq.'+currentUser.id).order('created_at',{ascending:false}).limit(100);if(error){$('inboxList').innerHTML='<div class="empty">'+esc(error.message)+'</div>';return}const rows=data||[],ids=[...new Set(rows.map(m=>m.sender_id===currentUser.id?m.recipient_id:m.sender_id))];if(!ids.length){$('inboxList').innerHTML='<div class="empty">No conversations yet.</div>';return}const {data:profiles}=await sb.from('profiles').select('id,display_name').in('id',ids);const names=new Map((profiles||[]).map(p=>[p.id,p.display_name]));$('inboxList').innerHTML=ids.map(id=>'<button data-inbox="'+id+'"><strong>'+esc(names.get(id)||'Member')+'</strong><div class="small muted">Open conversation</div></button>').join('');$('inboxList').querySelectorAll('[data-inbox]').forEach(b=>b.onclick=()=>openChat(b.dataset.inbox,names.get(b.dataset.inbox)))}  
+async function openChat(id,name){activePerson=id;const p=peopleCache.find(x=>x.id===id);$('chatHeader').textContent=name||p?.display_name||'Conversation';$('chatForm').classList.remove('hidden');go('messages');await loadChat();if(messagePoll)clearInterval(messagePoll);messagePoll=setInterval(loadChat,5000)}  
+async function loadChat(){if(!activePerson)return;const {data,error}=await sb.from('direct_messages').select('id,sender_id,recipient_id,body,created_at').or('and(sender_id.eq.'+currentUser.id+',recipient_id.eq.'+activePerson+'),and(sender_id.eq.'+activePerson+',recipient_id.eq.'+currentUser.id+')').order('created_at',{ascending:true}).limit(150);if(error){$('chatMessages').innerHTML='<div class="empty">'+esc(error.message)+'</div>';return}const rows=data||[];$('chatMessages').innerHTML=rows.length?rows.map(m=>'<div class="bubble '+(m.sender_id===currentUser.id?'mine':'')+'">'+esc(m.body)+'<time>'+new Date(m.created_at).toLocaleString()+'</time></div>').join(''):'<div class="empty">Say hello and start the conversation.</div>';$('chatMessages').scrollTop=$('chatMessages').scrollHeight}  
+$('chatForm').onsubmit=async e=>{e.preventDefault();const body=$('chatInput').value.trim();if(!body||!activePerson)return;const {error}=await sb.from('direct_messages').insert({sender_id:currentUser.id,recipient_id:activePerson,body});if(error){alert(error.message);return}$('chatInput').value='';await loadChat();loadInbox()};  
+$('refreshPeople').onclick=loadPeople;  
+$('saveProfile').onclick=async()=>{const display_name=$('profileName').value.trim();if(!display_name)return notice('profileMsg','Please enter a display name.');const interests=$('profileInterests').value.split(',').map(x=>x.trim()).filter(Boolean);const bio=$('profileBio').value.trim();const {error}=await sb.from('profiles').update({display_name,bio,interests}).eq('id',currentUser.id);if(error)return notice('profileMsg',error.message);$('myNameLabel').textContent=display_name;notice('profileMsg','Profile saved successfully.')};  
+async function uploadProfileImage(inputId,column,filePrefix){const file=$(inputId).files[0];if(!file||!currentUser)return;if(!file.type.startsWith('image/'))return notice('profileMsg','Please choose an image file.');if(file.size>5*1024*1024)return notice('profileMsg','Image must be 5 MB or smaller.');notice('profileMsg','Uploading image…');const ext=(file.name.split('.').pop()||'jpg').toLowerCase().replace(/[^a-z0-9]/g,'');const path=currentUser.id+'/'+filePrefix+'-'+Date.now()+'.'+ext;const {error:upErr}=await sb.storage.from('avatars').upload(path,file,{upsert:false,contentType:file.type});if(upErr)return notice('profileMsg','Image upload failed: '+upErr.message);const {data}=sb.storage.from('avatars').getPublicUrl(path);const {error:saveErr}=await sb.from('profiles').update({[column]:data.publicUrl}).eq('id',currentUser.id);if(saveErr)return notice('profileMsg','Image uploaded but profile save failed: '+saveErr.message);if(column==='avatar_url'){$('myAvatar').src=data.publicUrl;$('myAvatar').style.display='block'}else{$('myCover').src=data.publicUrl;$('myCover').classList.remove('hidden')}notice('profileMsg',column==='avatar_url'?'Profile picture saved.':'Cover photo saved.')}  
+$('profilePhoto').onchange=()=>uploadProfileImage('profilePhoto','avatar_url','avatar');  
+$('coverPhoto').onchange=()=>uploadProfileImage('coverPhoto','cover_url','cover');  
+$('copyEmail').onclick=async()=>{try{await navigator.clipboard.writeText('yoursohag16@gmail.com');$('copyEmail').textContent='Copied!'}catch(e){location.href='mailto:yoursohag16@gmail.com'}};  
+$('logoutBtn').onclick=async()=>{if(presenceTimer)clearInterval(presenceTimer);if(messagePoll)clearInterval(messagePoll);if(notificationPoll)clearInterval(notificationPoll);await sb.auth.signOut();currentUser=null;setAuthMode()};  
+function getGuestSession(){let id=localStorage.getItem('connecta_guest_session');if(!id){id=crypto.randomUUID();localStorage.setItem('connecta_guest_session',id)}return id}  
+function guestNameFromEmail(email){return (email.split('@')[0]||'Guest').replace(/[^a-zA-Z0-9_.-]/g,'').slice(0,24)||'Guest'}  
+async function guestRpc(name,args={}){const {data,error}=await sb.rpc(name,args);if(error)throw error;return data}  
+async function refreshGuestStats(){try{const s=await guestRpc('connecta_guest_stats');$('guestOnline').textContent=s.online_guests;$('guestTotal').textContent=s.total_guests;$('guestOnlineHome').textContent=s.online_guests;$('guestTotalHome').textContent=s.total_guests;$('guestOnlineChat').textContent=s.online_guests;$('guestTotalChat').textContent=s.total_guests}catch(e){['guestOnline','guestTotal','guestOnlineHome','guestTotalHome','guestOnlineChat','guestTotalChat'].forEach(id=>$(id).textContent='—');console.warn('Guest stats:',e.message)}}  
+$('guestJoinBtn').onclick=()=>{$('guestEmailModal').classList.remove('hidden');$('guestEmail').focus()};  
+$('guestBackLogin').onclick=()=>{if(guestPoll)clearInterval(guestPoll);guestPoll=null;$('appView').classList.add('hidden');$('authView').classList.remove('hidden');$('userMini').textContent=''};  
+$('guestModalCancel').onclick=()=>{$('guestEmailModal').classList.add('hidden')};  
+$('guestModalCreate').onclick=()=>{$('guestEmailModal').classList.add('hidden');$('createAccountModal').classList.remove('hidden');$('newAccountEmail').value=$('guestEmail').value.trim()};  
+$('guestEmailContinue').onclick=async()=>{const email=$('guestEmail').value.trim().toLowerCase();if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))return notice('guestModalMsg','Please enter a valid email address.');guestSession={id:getGuestSession(),email,name:guestNameFromEmail(email)};try{await guestRpc('connecta_guest_heartbeat',{p_session_id:guestSession.id,p_email:email});$('guestEmailModal').classList.add('hidden');go('guestChat');await loadGuestMessages();if(guestPoll)clearInterval(guestPoll);guestPoll=setInterval(async()=>{try{await guestRpc('connecta_guest_heartbeat',{p_session_id:guestSession.id,p_email:guestSession.email});await loadGuestMessages();await refreshGuestStats()}catch(e){console.warn(e.message)}},5000)}catch(e){notice('guestModalMsg','Could not join: '+e.message)}};  
+async function loadGuestMessages(){try{const rows=await guestRpc('connecta_guest_messages');$('guestMessages').innerHTML=rows.length?rows.map(m=>'<div class="bubble">'+esc(m.guest_name)+': '+esc(m.body)+'<time>'+new Date(m.created_at).toLocaleTimeString()+'</time></div>').join(''):'<div class="empty">No messages yet. Say hello!</div>';$('guestMessages').scrollTop=$('guestMessages').scrollHeight;await refreshGuestStats()}catch(e){$('guestMessages').innerHTML='<div class="status">Guest chat is not ready yet. Run the Guest Chat SQL setup first. '+esc(e.message)+'</div>'}}  
+$('guestChatForm').onsubmit=async e=>{e.preventDefault();if(!guestSession)return;const body=$('guestChatInput').value.trim();if(!body)return;try{await guestRpc('connecta_guest_send_message',{p_session_id:guestSession.id,p_body:body});$('guestChatInput').value='';await loadGuestMessages()}catch(err){alert('Message could not be sent: '+err.message)}};  
+$('guestLeave').onclick=()=>{if(guestPoll)clearInterval(guestPoll);guestPoll=null;guestSession=null;go('guestLanding')};  
+$('guestCreateAccount').onclick=()=>{$('createAccountModal').classList.remove('hidden');if(guestSession)$('newAccountEmail').value=guestSession.email};  
+$('createAccountCancel').onclick=()=>{$('createAccountModal').classList.add('hidden')};  
+$('createAccountSubmit').onclick=async()=>{const email=$('newAccountEmail').value.trim(),password=$('newAccountPass').value;if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)||password.length<8)return notice('createAccountMsg','Enter a valid email and password of at least 8 characters.');const {data,error}=await sb.auth.signUp({email,password,options:{data:{display_name:email.split('@')[0]}}});if(error)return notice('createAccountMsg',error.message);$('createAccountModal').classList.add('hidden');if(data.session)await boot(data.user);else{setAuthMode();notice('authMsg','Account created. Check your email to confirm, then log in.')}};  
+sb.auth.getSession().then(({data})=>{if(data.session)boot(data.session.user)});sb.auth.onAuthStateChange((event,session)=>{if(event==='SIGNED_OUT'){currentUser=null;setAuthMode()}});  
+refreshGuestStats();setInterval(refreshGuestStats,15000);  /* CONNECTA HOME + NEWS FEED */
 function feedNotice(message){const el=$('feedMessage');if(el){el.textContent=message;el.classList.remove('hidden')}}
 const safeTime=value=>new Date(value).toLocaleString();
 
@@ -236,8 +232,8 @@ $('feedPublish').onclick=async()=>{
 if(!currentUser)return;
 const content=$('feedText').value.trim(),file=$('feedMedia').files[0];
 if(!content&&!file)return feedNotice('Write something or choose a photo/video first.');
-if(file&&!/^(image|video)\//.test(file.type))return feedNotice('Only image and video files are allowed.');
-if(file&&file.size>50*1024*1024)return feedNotice('Media must be 50 MB or smaller.');
+if(file&&!/^(image|video)//.test(file.type))return feedNotice('Only image and video files are allowed.');
+if(file&&file.size>5010241024)return feedNotice('Media must be 50 MB or smaller.');
 const button=$('feedPublish');button.disabled=true;button.textContent='Publishing…';
 try{
 let media_url=null,media_type=null;
@@ -257,372 +253,4 @@ await loadConnectaFeed();
 finally{button.disabled=false;button.textContent='Publish'}
 };
 $('feedRefresh').onclick=loadConnectaFeed;
-
-/* =========================================
-   CONNECTA NEW FEATURES ADD-ON
-   Paste before the existing </script>
-========================================= */
-
-(function () {
-  const style = document.createElement('style');
-  style.textContent = `
-    .cx-tools{background:#0c1525;border:1px solid #26334b;border-radius:15px;padding:12px;margin:12px 0}
-    .cx-tools input{width:100%;padding:12px;background:#080d19;color:white;border:1px solid #35445e;border-radius:10px;margin:5px 0}
-    .cx-story{display:inline-flex;flex-direction:column;align-items:center;gap:6px;width:92px;margin:5px;vertical-align:top}
-    .cx-story img,.cx-story video{width:68px;height:68px;border-radius:50%;object-fit:cover;border:3px solid #7c6cff}
-    .cx-story button{background:none;color:white;font-size:11px;max-width:90px;overflow:hidden;text-overflow:ellipsis}
-    .cx-feature-btn{padding:7px 10px;border-radius:9px;background:#202c43;color:white;margin:3px;font-size:12px}
-    .cx-story-modal{position:fixed;inset:0;background:#000e;z-index:100;display:grid;place-items:center;padding:15px}
-    .cx-story-modal img,.cx-story-modal video{max-width:95vw;max-height:75vh;border-radius:12px}
-  `;
-  document.head.appendChild(style);
-
-  let blockedIds = new Set();
-  let savedPostIds = new Set();
-  let storyRows = [];
-
-  const cx = (tag, attrs = {}, html = '') => {
-    const el = document.createElement(tag);
-    Object.entries(attrs).forEach(([k,v]) => {
-      if (k === 'className') el.className = v;
-      else if (k.startsWith('on')) el.addEventListener(k.slice(2).toLowerCase(),v);
-      else el.setAttribute(k,v);
-    });
-    el.innerHTML = html;
-    return el;
-  };
-
-  async function loadBlocked() {
-    if (!currentUser) return;
-    const {data,error} = await sb.from('connecta_blocks')
-      .select('blocked_id').eq('blocker_id',currentUser.id);
-    if (!error) blockedIds = new Set((data||[]).map(x=>x.blocked_id));
-  }
-
-  async function loadBookmarks() {
-    if (!currentUser) return;
-    const {data,error} = await sb.from('connecta_post_bookmarks')
-      .select('post_id').eq('user_id',currentUser.id);
-    if (!error) savedPostIds = new Set((data||[]).map(x=>String(x.post_id)));
-  }
-
-  async function addBlock(id) {
-    if (!currentUser || !id || id===currentUser.id) return;
-    if (!confirm('এই সদস্যকে Block করতে চান?')) return;
-    const {error} = await sb.from('connecta_blocks')
-      .insert({blocker_id:currentUser.id,blocked_id:id});
-    if (error) return alert('Block করা যায়নি: '+error.message);
-    blockedIds.add(id);
-    alert('সদস্য Block করা হয়েছে।');
-    await loadPeople();
-  }
-
-  async function unblock(id) {
-    const {error} = await sb.from('connecta_blocks').delete()
-      .eq('blocker_id',currentUser.id).eq('blocked_id',id);
-    if (error) return alert(error.message);
-    blockedIds.delete(id);
-    showBlockedMembers();
-    loadPeople();
-  }
-
-  async function showBlockedMembers() {
-    const {data,error} = await sb.from('connecta_blocks')
-      .select('blocked_id').eq('blocker_id',currentUser.id);
-    if (error) return alert(error.message);
-    const ids=(data||[]).map(x=>x.blocked_id);
-    const area=document.getElementById('cxBlockedArea');
-    if (!area) return;
-    if (!ids.length) {
-      area.innerHTML='<p class="muted small">কাউকে Block করা হয়নি।</p>';
-      return;
-    }
-    const {data:people}=await sb.from('profiles')
-      .select('id,display_name,avatar_url').in('id',ids);
-    area.innerHTML=(people||[]).map(p=>`
-      <div class="member">
-        ${p.avatar_url?`<img class="avatar" src="${esc(p.avatar_url)}">`:
-        `<div class="avatar">${esc(initials(p.display_name))}</div>`}
-        <div class="member-info"><strong>${esc(p.display_name||'Member')}</strong></div>
-        <button class="cx-feature-btn" data-unblock="${esc(p.id)}">Unblock</button>
-      </div>`).join('');
-    area.querySelectorAll('[data-unblock]').forEach(b=>
-      b.onclick=()=>unblock(b.dataset.unblock));
-  }
-
-  async function reportItem(type,id) {
-    const reason=prompt('Report করার কারণ লিখুন:');
-    if (!reason || !reason.trim()) return;
-    const details=prompt('অতিরিক্ত তথ্য (ঐচ্ছিক):')||'';
-    const {error}=await sb.from('connecta_reports').insert({
-      reporter_id:currentUser.id,
-      target_type:type,
-      target_id:String(id),
-      reason:reason.trim(),
-      details:details.trim()
-    });
-    if (error) return alert('Report পাঠানো যায়নি: '+error.message);
-    alert('Report জমা হয়েছে। ধন্যবাদ।');
-  }
-
-  function addHomeTools() {
-    const home=document.getElementById('page-home');
-    if (!home || document.getElementById('cxStoryArea')) return;
-
-    const story=cx('div',{id:'cxStoryArea',className:'cx-tools'},`
-      <div class="row between">
-        <div><strong>CONNECTA Stories</strong>
-        <div class="small muted">Stories expire after 24 hours</div></div>
-        <button class="cx-feature-btn" id="cxAddStory">＋ Add Story</button>
-      </div>
-      <input id="cxStoryFile" type="file" accept="image/*,video/*" style="display:none">
-      <input id="cxStoryCaption" maxlength="180" placeholder="Story caption (optional)">
-      <div id="cxStoryList" style="overflow-x:auto;white-space:nowrap"></div>
-      <div id="cxStoryMsg" class="small muted"></div>
-    `);
-    const feed=document.getElementById('feedArea');
-    home.insertBefore(story,feed||home.firstChild);
-
-    document.getElementById('cxAddStory').onclick=()=>
-      document.getElementById('cxStoryFile').click();
-
-    document.getElementById('cxStoryFile').onchange=uploadStory;
-    loadStories();
-  }
-
-  async function uploadStory() {
-    const input=document.getElementById('cxStoryFile');
-    const file=input.files[0];
-    if (!file) return;
-    if (!/^(image|video)\//.test(file.type))
-      return alert('শুধু ছবি অথবা ভিডিও দেওয়া যাবে।');
-    if (file.size>50*1024*1024)
-      return alert('সর্বোচ্চ ৫০ MB ফাইল দেওয়া যাবে।');
-
-    const msg=document.getElementById('cxStoryMsg');
-    msg.textContent='Uploading story…';
-    const ext=(file.name.split('.').pop()||'jpg').toLowerCase()
-      .replace(/[^a-z0-9]/g,'');
-    const path=currentUser.id+'/'+Date.now()+'.'+ext;
-
-    const {error:upError}=await sb.storage.from('connecta-stories')
-      .upload(path,file,{upsert:false,contentType:file.type});
-    if (upError) {msg.textContent=upError.message;return;}
-
-    const url=sb.storage.from('connecta-stories').getPublicUrl(path).data.publicUrl;
-    const {error}=await sb.from('connecta_stories').insert({
-      user_id:currentUser.id,
-      media_url:url,
-      media_path:path,
-      media_type:file.type.startsWith('video/')?'video':'image',
-      caption:document.getElementById('cxStoryCaption').value.trim(),
-      expires_at:new Date(Date.now()+86400000).toISOString()
-    });
-    if (error) {msg.textContent='Story save failed: '+error.message;return;}
-    input.value='';
-    document.getElementById('cxStoryCaption').value='';
-    msg.textContent='Story published!';
-    loadStories();
-  }
-
-  async function loadStories() {
-    const list=document.getElementById('cxStoryList');
-    if (!list || !currentUser) return;
-    const {data,error}=await sb.from('connecta_stories')
-      .select('id,user_id,media_url,media_type,caption,created_at')
-      .gt('expires_at',new Date().toISOString())
-      .order('created_at',{ascending:false}).limit(80);
-    if (error) {list.textContent='Stories load হয়নি: '+error.message;return;}
-    storyRows=data||[];
-    if (!storyRows.length) {
-      list.innerHTML='<span class="small muted">এখনো কোনো Story নেই। প্রথম Story দাও!</span>';
-      return;
-    }
-    const ids=[...new Set(storyRows.map(s=>s.user_id))];
-    const {data:profiles}=await sb.from('profiles')
-      .select('id,display_name,avatar_url').in('id',ids);
-    const pmap=new Map((profiles||[]).map(p=>[p.id,p]));
-    list.innerHTML=storyRows.map(s=>{
-      const p=pmap.get(s.user_id)||{};
-      const photo=p.avatar_url||s.media_url;
-      return `<div class="cx-story">
-        <button data-open-story="${esc(s.id)}">
-        <img src="${esc(photo)}" alt="">
-        <span>${esc(p.display_name||'Member')}</span></button>
-      </div>`;
-    }).join('');
-    list.querySelectorAll('[data-open-story]').forEach(b=>
-      b.onclick=()=>openStory(b.dataset.openStory));
-  }
-
-  async function openStory(id) {
-    const s=storyRows.find(x=>String(x.id)===String(id));
-    if (!s) return;
-    const modal=cx('div',{className:'cx-story-modal'});
-    const media=s.media_type==='video'
-      ?`<video controls autoplay playsinline src="${esc(s.media_url)}"></video>`
-      :`<img src="${esc(s.media_url)}" alt="Story">`;
-    modal.innerHTML=`<div class="modal" style="text-align:center">
-      ${media}<p>${esc(s.caption||'')}</p>
-      <button class="btn secondary" id="cxCloseStory">Close</button>
-    </div>`;
-    document.body.appendChild(modal);
-    modal.querySelector('#cxCloseStory').onclick=()=>modal.remove();
-    modal.onclick=e=>{if(e.target===modal)modal.remove();};
-    await sb.from('connecta_story_views').upsert({
-      story_id:s.id,viewer_id:currentUser.id
-    },{onConflict:'story_id,viewer_id'});
-  }
-
-  function addMemberSearch() {
-    const area=document.getElementById('peopleList');
-    if (!area || document.getElementById('cxMemberSearch')) return;
-    const box=cx('div',{className:'cx-tools'},`
-      <strong>Search Members</strong>
-      <input id="cxMemberSearch" placeholder="নাম দিয়ে সদস্য খুঁজুন…">
-      <button class="cx-feature-btn" id="cxBlockedToggle">Blocked Members</button>
-      <div id="cxBlockedArea" class="hidden"></div>
-    `);
-    area.parentNode.insertBefore(box,area);
-    document.getElementById('cxMemberSearch').oninput=filterMembers;
-    document.getElementById('cxBlockedToggle').onclick=()=>{
-      const el=document.getElementById('cxBlockedArea');
-      el.classList.toggle('hidden');
-      if (!el.classList.contains('hidden')) showBlockedMembers();
-    };
-  }
-
-  function filterMembers() {
-    const q=(document.getElementById('cxMemberSearch')?.value||'').toLowerCase();
-    document.querySelectorAll('#peopleList .member').forEach(row=>{
-      row.style.display=row.textContent.toLowerCase().includes(q)?'flex':'none';
-    });
-  }
-
-  const originalLoadPeople=loadPeople;
-  loadPeople=async function() {
-    await loadBlocked();
-    await originalLoadPeople();
-    addMemberSearch();
-    document.querySelectorAll('#peopleList .member').forEach(row=>{
-      const btn=row.querySelector('[data-view]');
-      if (!btn) return;
-      const id=btn.dataset.view;
-      if (blockedIds.has(id)) row.remove();
-      if (!row.querySelector('[data-block]')) {
-        const b=cx('button',{className:'cx-feature-btn'},'Block');
-        b.dataset.block=id;
-        row.querySelector('.actions')?.appendChild(b);
-        b.onclick=()=>addBlock(id);
-      }
-    });
-    filterMembers();
-  };
-
-  function addFeedSearch() {
-    const area=document.getElementById('feedList');
-    if (!area || document.getElementById('cxFeedSearch')) return;
-    const box=cx('div',{className:'cx-tools'},`
-      <strong>Search Feed</strong>
-      <input id="cxFeedSearch" placeholder="পোস্ট খুঁজুন…">
-      <button class="cx-feature-btn" id="cxShowBookmarks">Saved Posts</button>
-    `);
-    area.parentNode.insertBefore(box,area);
-    document.getElementById('cxFeedSearch').oninput=filterFeed;
-    document.getElementById('cxShowBookmarks').onclick=showBookmarks;
-  }
-
-  function filterFeed() {
-    const q=(document.getElementById('cxFeedSearch')?.value||'').toLowerCase();
-    document.querySelectorAll('#feedList .feed-card').forEach(card=>{
-      card.style.display=card.textContent.toLowerCase().includes(q)?'block':'none';
-    });
-  }
-
-  async function showBookmarks() {
-    await loadBookmarks();
-    const cards=[...document.querySelectorAll('#feedList .feed-card')];
-    cards.forEach(card=>{
-      const id=card.dataset.postCard;
-      card.style.display=savedPostIds.has(String(id))?'block':'none';
-    });
-    const search=document.getElementById('cxFeedSearch');
-    if (search) search.value='';
-  }
-
-  const originalLoadFeed=loadConnectaFeed;
-  loadConnectaFeed=async function() {
-    await loadBookmarks();
-    await originalLoadFeed();
-    addHomeTools();
-    addFeedSearch();
-
-    document.querySelectorAll('#feedList .feed-card').forEach(card=>{
-      const id=card.dataset.postCard;
-      const actions=card.querySelector('.feed-actions');
-      if (!actions) return;
-
-      if (!card.querySelector('[data-bookmark]')) {
-        const saved=savedPostIds.has(String(id));
-        const b=cx('button',{className:'cx-feature-btn'},saved?'★ Saved':'☆ Save');
-        b.dataset.bookmark=id;
-        actions.appendChild(b);
-        b.onclick=async()=>{
-          const exists=savedPostIds.has(String(id));
-          const result=exists
-            ?await sb.from('connecta_post_bookmarks').delete()
-              .eq('user_id',currentUser.id).eq('post_id',id)
-            :await sb.from('connecta_post_bookmarks').insert({
-              user_id:currentUser.id,post_id:id
-            });
-          if (result.error) return alert(result.error.message);
-          if (exists) savedPostIds.delete(String(id));
-          else savedPostIds.add(String(id));
-          b.textContent=exists?'☆ Save':'★ Saved';
-        };
-      }
-
-      if (!card.querySelector('[data-report-post]')) {
-        const b=cx('button',{className:'cx-feature-btn'},'Report');
-        b.dataset.reportPost=id;
-        actions.appendChild(b);
-        b.onclick=()=>reportItem('post',id);
-      }
-    });
-    filterFeed();
-  };
-
-  const originalViewProfile=viewProfile;
-  viewProfile=async function(id) {
-    await originalViewProfile(id);
-    if (!document.getElementById('cxPublicActions')) {
-      const area=cx('div',{id:'cxPublicActions',className:'cx-tools'},`
-        <strong>Safety & Privacy</strong>
-        <button class="cx-feature-btn" id="cxReportProfile">Report Profile</button>
-        <button class="cx-feature-btn" id="cxBlockProfile">Block Member</button>
-      `);
-      document.getElementById('page-public').appendChild(area);
-    }
-    document.getElementById('cxReportProfile').onclick=()=>reportItem('profile',id);
-    document.getElementById('cxBlockProfile').onclick=()=>addBlock(id);
-  };
-
-  document.addEventListener('DOMContentLoaded',()=>{
-    if (currentUser) {
-      loadBlocked();
-      loadBookmarks();
-      addHomeTools();
-    }
-  });
-
-  const originalBoot=boot;
-  boot=async function(user) {
-    await originalBoot(user);
-    await loadBlocked();
-    await loadBookmarks();
-    addHomeTools();
-  };
-
-})();
-
 </script></body></html>
