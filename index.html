@@ -1,3 +1,4 @@
+
 <!doctype html>
 <html lang="en">
 <head>
@@ -35,6 +36,17 @@ textarea.field{min-height:90px;resize:vertical}.btn{padding:11px 15px;border-rad
 .cover{height:180px;width:100%;border-radius:15px;background:linear-gradient(120deg,#27245c,#145c62);object-fit:cover;margin:10px 0}.cover-empty{height:130px;border-radius:15px;background:linear-gradient(120deg,#27245c,#145c62);margin:10px 0}
 .guest-chat{border:1px solid var(--line);border-radius:15px;overflow:hidden;margin-top:12px}.guest-chat .chat-messages{height:52vh;min-height:260px;max-height:520px}.guest-top{padding:12px;background:#0d1729;border-bottom:1px solid var(--line)}
 .modal-backdrop{position:fixed;inset:0;background:#000b;z-index:30;display:grid;place-items:center;padding:18px}.modal{width:min(100%,420px);background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:20px;box-shadow:0 20px 80px #0009}
+.feed-composer{background:#0c1525;border:1px solid var(--line);border-radius:16px;padding:13px;margin:14px 0}
+.feed-composer textarea{min-height:86px}
+.feed-card{background:#0c1525;border:1px solid var(--line);border-radius:16px;padding:14px;margin:12px 0}
+.feed-head{display:flex;align-items:center;gap:10px}
+.feed-head .member-info{flex:1}
+.feed-media{width:100%;max-height:520px;object-fit:contain;background:#050a13;border-radius:12px;margin-top:10px}
+.feed-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.feed-actions button{padding:8px 11px;font-size:12px}
+.feed-comment{padding:9px 10px;background:#121e32;border-radius:11px;margin:7px 0;font-size:13px;overflow-wrap:anywhere}
+.feed-reply{margin-left:22px}
+.feed-meta{color:var(--muted);font-size:11px;margin-top:3px}
 @media(max-width:650px){body{padding-bottom:82px}.wrap{padding:10px}.top{padding:11px 14px}.panel{padding:15px;border-radius:17px;margin:10px 0}.hero{padding:23px 17px}h1{font-size:27px}.chat-layout{grid-template-columns:minmax(0,1fr);gap:8px}.inbox{display:flex;gap:7px;max-height:none;overflow-x:auto;padding-bottom:5px}.inbox button{flex:0 0 125px;border:1px solid var(--line);border-radius:12px;padding:10px;background:#121d30}.chat-messages{height:48vh;min-height:220px;max-height:430px}.chatbox{border:1px solid var(--line);border-radius:14px;overflow:hidden}.actions{gap:5px}.actions .btn{padding:8px 9px}.member{gap:9px}.member-info strong{font-size:13px}.avatar{width:40px;height:40px;flex-basis:40px}.bottomnav button{padding:5px 7px}.profile-grid{grid-template-columns:1fr}.stats{grid-template-columns:1fr 1fr}}
 </style>
 </head>
@@ -45,7 +57,27 @@ textarea.field{min-height:90px;resize:vertical}.btn{padding:11px 15px;border-rad
 <div id="appView" class="hidden">
 <section class="hero panel"><div class="sub">WELCOME TO CONNECTA</div><h1>Connection starts<br>with a conversation.</h1><p class="muted">Discover people and message them directly. No connection request needed to chat.</p><div class="row"><span class="pill" id="onlineCount">Checking online…</span><span class="pill">Free for everyone</span></div><div id="onlinePreview" class="small muted" style="margin-top:10px">Loading active members…</div></section>
 <div class="tabs" id="tabs"><button class="active" data-page="home">Home</button><button data-page="explore">Explore</button><button data-page="messages">Messages</button><button data-page="notifications">Notifications <span id="notificationBadge" class="notify-badge hidden">0</span></button><button data-page="connections">Connections</button><button data-page="profile">Profile</button><button data-page="about">About</button><button data-page="contact">Contact</button><button data-page="guestLanding">Guest Chat</button></div>
-<section id="page-home" class="panel"><h2>Your space to connect</h2><p class="muted">Browse members, visit profiles, start a private chat, and choose when to connect.</p><button class="btn" data-goto="explore">Explore people</button><div class="stats"><div class="stat"><span class="small muted">GUESTS ONLINE NOW</span><strong id="guestOnlineHome">—</strong></div><div class="stat"><span class="small muted">TOTAL GUEST VISITS</span><strong id="guestTotalHome">—</strong></div></div><p class="small muted">Guest statistics update automatically. Total visits count unique guest browser sessions.</p><button class="btn secondary" data-goto="guestLanding">Open Guest Live Chat</button></section>
+<section id="page-home" class="panel">
+<h2>Your space to connect</h2>
+<p class="muted">Browse members, visit profiles, start a private chat, and choose when to connect.</p>
+<button class="btn" data-goto="explore">Explore people</button>
+<div class="stats"><div class="stat"><span class="small muted">GUESTS ONLINE NOW</span><strong id="guestOnlineHome">—</strong></div><div class="stat"><span class="small muted">TOTAL GUEST VISITS</span><strong id="guestTotalHome">—</strong></div></div>
+<p class="small muted">Guest statistics update automatically. Total visits count unique guest browser sessions.</p>
+<button class="btn secondary" data-goto="guestLanding">Open Guest Live Chat</button>
+<div id="feedArea">
+<div class="row between" style="margin-top:24px">
+<div><h2>CONNECTA News Feed</h2><p class="muted small">Share updates, photos and videos with members.</p></div>
+<button class="btn secondary" id="feedRefresh">Refresh</button>
+</div>
+<div class="feed-composer">
+<textarea id="feedText" class="field" maxlength="5000" placeholder="What's on your mind?"></textarea>
+<input id="feedMedia" class="field" type="file" accept="image/*,video/*">
+<div class="row between"><span class="small muted">Text, image or video · Max media 50 MB</span><button class="btn" id="feedPublish">Publish</button></div>
+<div id="feedMessage" class="status hidden"></div>
+</div>
+<div id="feedList"><div class="empty">Loading posts…</div></div>
+</div>
+</section>
 <section id="page-explore" class="panel hidden"><div class="row between"><div><h2>Explore people</h2><div class="muted small">Visit profiles or message anyone without adding first.</div></div><button class="btn secondary" id="refreshPeople">Refresh</button></div><div id="peopleList"><div class="empty">Loading members…</div></div></section>
 <section id="page-profile" class="panel hidden"><h2>Your profile</h2><img id="myCover" class="cover hidden" alt="Your cover photo"><div class="profile-head"><img id="myAvatar" class="avatar" alt="Your profile photo"><div><strong id="myNameLabel">Your profile</strong><div class="small muted">Your public profile</div></div></div><div class="stats"><div class="stat"><span class="small muted">FOLLOWERS</span><strong id="myFollowers">0</strong></div><div class="stat"><span class="small muted">FOLLOWING</span><strong id="myFollowing">0</strong></div><div class="stat"><span class="small muted">PROFILE VIEWS</span><strong id="myViews">0</strong></div></div>
 <label class="small muted">Cover photo</label><input id="coverPhoto" class="field" type="file" accept="image/*"><label class="small muted">Profile picture</label><input id="profilePhoto" class="field" type="file" accept="image/*"><div class="profile-grid"><div><label class="small muted">Display name</label><input id="profileName" class="field" maxlength="60" placeholder="Your name"></div><div><label class="small muted">Interests (comma separated)</label><input id="profileInterests" class="field" maxlength="240" placeholder="Music, travel, games"></div></div><label class="small muted">About / Bio</label><textarea id="profileBio" class="field" maxlength="500" placeholder="Tell people a little about yourself…"></textarea><button id="saveProfile" class="btn">Save profile</button><button id="logoutBtn" class="btn secondary" style="float:right">Log out</button><div id="profileMsg" class="status hidden"></div></section>
@@ -72,7 +104,7 @@ function notice(id,msg){$(id).textContent=msg;$(id).classList.remove('hidden')}
 function initials(name){return (name||'M').trim().slice(0,1).toUpperCase()}
 function setAuthMode(){$('authView').classList.remove('hidden');$('appView').classList.add('hidden');$('bottomNav').classList.add('hidden')}
 function setAppMode(){$('authView').classList.add('hidden');$('appView').classList.remove('hidden');$('bottomNav').classList.remove('hidden');$('userMini').textContent=currentUser.email||''}
-function go(page){if((page==='guestLanding'||page==='guestChat')&&!currentUser){$('authView').classList.add('hidden');$('appView').classList.remove('hidden');$('bottomNav').classList.add('hidden');$('userMini').textContent='Guest mode'}else if(!currentUser){setAuthMode();return}document.querySelectorAll('[id^="page-"]').forEach(e=>e.classList.add('hidden'));$('page-'+page).classList.remove('hidden');document.querySelectorAll('[data-page]').forEach(b=>b.classList.toggle('active',b.dataset.page===page));if(page==='explore')loadPeople();if(page==='connections')loadRequests();if(page==='messages')loadInbox();if(page==='notifications')loadNotifications();if(page==='profile')loadMyProfile();if(page==='guestLanding')refreshGuestStats()}
+function go(page){if((page==='guestLanding'||page==='guestChat')&&!currentUser){$('authView').classList.add('hidden');$('appView').classList.remove('hidden');$('bottomNav').classList.add('hidden');$('userMini').textContent='Guest mode'}else if(!currentUser){setAuthMode();return}document.querySelectorAll('[id^="page-"]').forEach(e=>e.classList.add('hidden'));$('page-'+page).classList.remove('hidden');document.querySelectorAll('[data-page]').forEach(b=>b.classList.toggle('active',b.dataset.page===page));if(page==='home')loadConnectaFeed();if(page==='explore')loadPeople();if(page==='connections')loadRequests();if(page==='messages')loadInbox();if(page==='notifications')loadNotifications();if(page==='profile')loadMyProfile();if(page==='guestLanding')refreshGuestStats()}
 document.querySelectorAll('[data-page]').forEach(b=>b.addEventListener('click',()=>go(b.dataset.page)));
 document.querySelectorAll('[data-goto]').forEach(b=>b.addEventListener('click',()=>go(b.dataset.goto)));
 $('loginBtn').onclick=async()=>{const {data,error}=await sb.auth.signInWithPassword({email:$('authEmail').value.trim(),password:$('authPass').value});if(error)return notice('authMsg',error.message);await boot(data.user)};
@@ -127,389 +159,102 @@ $('createAccountCancel').onclick=()=>{$('createAccountModal').classList.add('hid
 $('createAccountSubmit').onclick=async()=>{const email=$('newAccountEmail').value.trim(),password=$('newAccountPass').value;if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)||password.length<8)return notice('createAccountMsg','Enter a valid email and password of at least 8 characters.');const {data,error}=await sb.auth.signUp({email,password,options:{data:{display_name:email.split('@')[0]}}});if(error)return notice('createAccountMsg',error.message);$('createAccountModal').classList.add('hidden');if(data.session)await boot(data.user);else{setAuthMode();notice('authMsg','Account created. Check your email to confirm, then log in.')}};
 sb.auth.getSession().then(({data})=>{if(data.session)boot(data.session.user)});sb.auth.onAuthStateChange((event,session)=>{if(event==='SIGNED_OUT'){currentUser=null;setAuthMode()}});
 refreshGuestStats();setInterval(refreshGuestStats,15000);
-/* CONNECTA NEWS FEED ADD-ON */
-(() => {
-  const feedStyle = document.createElement('style');
-  feedStyle.textContent = `
-    .feed-composer{background:#0c1525;border:1px solid var(--line);border-radius:16px;padding:13px;margin:14px 0}
-    .feed-composer textarea{min-height:86px}
-    .feed-card{background:#0c1525;border:1px solid var(--line);border-radius:16px;padding:14px;margin:12px 0}
-    .feed-head{display:flex;align-items:center;gap:10px}
-    .feed-head .member-info{flex:1}
-    .feed-media{width:100%;max-height:520px;object-fit:contain;background:#050a13;border-radius:12px;margin-top:10px}
-    .feed-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
-    .feed-actions button{padding:8px 11px;font-size:12px}
-    .feed-comment{padding:9px 10px;background:#121e32;border-radius:11px;margin:7px 0;font-size:13px;overflow-wrap:anywhere}
-    .feed-reply{margin-left:22px}
-    .feed-meta{color:var(--muted);font-size:11px;margin-top:3px}
-  `;
-  document.head.appendChild(feedStyle);
 
-  const tabs = $('tabs');
-  if (tabs && !tabs.querySelector('[data-page="feed"]')) {
-    const b = document.createElement('button');
-    b.dataset.page = 'feed';
-    b.textContent = 'News Feed';
-    tabs.insertBefore(b, tabs.children[1] || null);
-    b.addEventListener('click', () => go('feed'));
-  }
+/* CONNECTA HOME + NEWS FEED */
+function feedNotice(message){const el=$('feedMessage');if(el){el.textContent=message;el.classList.remove('hidden')}}
+const safeTime=value=>new Date(value).toLocaleString();
 
-  const bottom = $('bottomNav');
-  if (bottom && !bottom.querySelector('[data-page="feed"]')) {
-    const b = document.createElement('button');
-    b.dataset.page = 'feed';
-    b.innerHTML = '<b>▧</b>Feed';
-    bottom.insertBefore(b, bottom.children[1] || null);
-    b.addEventListener('click', () => go('feed'));
-  }
+async function loadConnectaFeed(){
+if(!currentUser)return;
+$('feedList').innerHTML='<div class="empty">Loading posts…</div>';
+const {data:posts,error}=await sb.from('connecta_posts').select('id,user_id,content,media_url,media_type,created_at,updated_at').order('created_at',{ascending:false}).limit(60);
+if(error){$('feedList').innerHTML='<div class="status">Could not load feed: '+esc(error.message)+'</div>';return}
+if(!posts||!posts.length){$('feedList').innerHTML='<div class="empty">No posts yet. Be the first to share something!</div>';return}
+const ids=[...new Set(posts.map(p=>p.user_id))];
+const [{data:profiles},{data:likes},{data:comments},{data:shares}]=await Promise.all([
+sb.from('profiles').select('id,display_name,avatar_url').in('id',ids),
+sb.from('connecta_post_likes').select('post_id,user_id').in('post_id',posts.map(p=>p.id)),
+sb.from('connecta_comments').select('id,post_id,user_id,parent_comment_id,body,created_at').in('post_id',posts.map(p=>p.id)).order('created_at'),
+sb.from('connecta_post_shares').select('post_id,user_id').in('post_id',posts.map(p=>p.id))
+]);
+const profileMap=new Map((profiles||[]).map(p=>[p.id,p]));
+const likeRows=likes||[],commentRows=comments||[],shareRows=shares||[];
+$('feedList').innerHTML=posts.map(p=>{
+const owner=profileMap.get(p.user_id)||{display_name:'CONNECTA member'};
+const mine=p.user_id===currentUser.id;
+const liked=likeRows.some(x=>x.post_id===p.id&&x.user_id===currentUser.id);
+const postComments=commentRows.filter(c=>c.post_id===p.id);
+const topComments=postComments.filter(c=>!c.parent_comment_id);
+const media=p.media_url?(p.media_type==='video'?'<video class="feed-media" controls playsinline src="'+esc(p.media_url)+'"></video>':'<img class="feed-media" src="'+esc(p.media_url)+'" alt="Post image">'):'';
+const avatar=owner.avatar_url?'<img class="avatar" src="'+esc(owner.avatar_url)+'" alt="">':'<div class="avatar">'+esc(initials(owner.display_name))+'</div>';
+const commentsHtml=topComments.map(c=>{
+const cp=profileMap.get(c.user_id)||{};
+const replies=postComments.filter(r=>r.parent_comment_id===c.id).map(r=>'<div class="feed-comment feed-reply"><strong>'+esc((profileMap.get(r.user_id)||{}).display_name||'Member')+'</strong> '+esc(r.body)+'<div class="feed-meta">'+safeTime(r.created_at)+'</div></div>').join('');
+return '<div class="feed-comment"><strong>'+esc(cp.display_name||'Member')+'</strong> '+esc(c.body)+'<div class="feed-meta">'+safeTime(c.created_at)+' · <button class="link-btn" data-reply="'+c.id+'" data-post="'+p.id+'">Reply</button></div></div>'+replies;
+}).join('');
+return '<article class="feed-card" data-post-card="'+p.id+'"><div class="feed-head">'+avatar+'<div class="member-info"><strong>'+esc(owner.display_name||'CONNECTA member')+'</strong><div class="feed-meta">'+safeTime(p.created_at)+(p.updated_at&&p.updated_at!==p.created_at?' · edited':'')+'</div></div>'+(mine?'<button class="btn secondary" data-edit-post="'+p.id+'">Edit</button><button class="btn secondary" data-delete-post="'+p.id+'">Delete</button>':'')+'</div><div style="white-space:pre-wrap;overflow-wrap:anywhere;margin-top:12px">'+esc(p.content)+'</div>'+media+'<div class="feed-actions"><button class="btn '+(liked?'good':'secondary')+'" data-like="'+p.id+'">'+(liked?'♥ Liked':'♡ Like')+' · '+likeRows.filter(x=>x.post_id===p.id).length+'</button><button class="btn secondary" data-focus-comment="'+p.id+'">Comment · '+postComments.length+'</button><button class="btn secondary" data-share="'+p.id+'">Share · '+shareRows.filter(x=>x.post_id===p.id).length+'</button></div><div class="feed-comments">'+commentsHtml+'</div><form class="chat-send" data-comment-form="'+p.id+'"><input class="field" name="body" maxlength="2000" placeholder="Write a comment…" required><button class="btn">Send</button></form></article>';
+}).join('');
 
-  const home = $('page-home');
-  if (home && !$('page-feed')) {
-    const section = document.createElement('section');
-    section.id = 'page-feed';
-    section.className = 'panel hidden';
-    section.innerHTML = `
-      <div class="row between">
-        <div>
-          <h2>CONNECTA News Feed</h2>
-          <p class="muted small">Share updates, photos and videos with members.</p>
-        </div>
-        <button class="btn secondary" id="feedRefresh">Refresh</button>
-      </div>
-      <div class="feed-composer">
-        <textarea id="feedText" class="field" maxlength="5000" placeholder="What's on your mind?"></textarea>
-        <input id="feedMedia" class="field" type="file" accept="image/*,video/*">
-        <div class="row between">
-          <span class="small muted">Text, image or video · Max media 50 MB</span>
-          <button class="btn" id="feedPublish">Publish</button>
-        </div>
-        <div id="feedMessage" class="status hidden"></div>
-      </div>
-      <div id="feedList"><div class="empty">Loading posts…</div></div>`;
-    home.parentNode.insertBefore(section, home.nextSibling);
-  }
+$('feedList').querySelectorAll('[data-like]').forEach(b=>b.onclick=async()=>{
+b.disabled=true;const pid=Number(b.dataset.like);
+const existing=likeRows.find(x=>x.post_id===pid&&x.user_id===currentUser.id);
+const result=existing?await sb.from('connecta_post_likes').delete().eq('post_id',pid).eq('user_id',currentUser.id):await sb.from('connecta_post_likes').insert({post_id:pid,user_id:currentUser.id});
+if(result.error)alert('Like failed: '+result.error.message);else await loadConnectaFeed();
+});
+$('feedList').querySelectorAll('[data-comment-form]').forEach(form=>form.onsubmit=async e=>{
+e.preventDefault();const body=form.elements.body.value.trim();if(!body)return;
+const {error}=await sb.from('connecta_comments').insert({post_id:Number(form.dataset.commentForm),user_id:currentUser.id,body});
+if(error)alert('Comment failed: '+error.message);else await loadConnectaFeed();
+});
+$('feedList').querySelectorAll('[data-focus-comment]').forEach(b=>b.onclick=()=>$('feedList').querySelector('[data-comment-form="'+b.dataset.focusComment+'"] input').focus());
+$('feedList').querySelectorAll('[data-reply]').forEach(b=>b.onclick=async()=>{
+const body=prompt('Write your reply:');if(!body||!body.trim())return;
+const {error}=await sb.from('connecta_comments').insert({post_id:Number(b.dataset.post),user_id:currentUser.id,parent_comment_id:Number(b.dataset.reply),body:body.trim()});
+if(error)alert('Reply failed: '+error.message);else await loadConnectaFeed();
+});
+$('feedList').querySelectorAll('[data-share]').forEach(b=>b.onclick=async()=>{
+const pid=Number(b.dataset.share);const url=location.origin+location.pathname+'#post-'+pid;
+const {error}=await sb.from('connecta_post_shares').upsert({post_id:pid,user_id:currentUser.id},{onConflict:'post_id,user_id',ignoreDuplicates:true});
+if(error){alert('Share failed: '+error.message);return}
+try{if(navigator.share)await navigator.share({title:'CONNECTA post',url});else{await navigator.clipboard.writeText(url);alert('Post link copied.')}}catch(_){}
+await loadConnectaFeed();
+});
+$('feedList').querySelectorAll('[data-delete-post]').forEach(b=>b.onclick=async()=>{
+if(!confirm('Delete this post?'))return;
+const {error}=await sb.from('connecta_posts').delete().eq('id',Number(b.dataset.deletePost)).eq('user_id',currentUser.id);
+if(error)alert('Delete failed: '+error.message);else await loadConnectaFeed();
+});
+$('feedList').querySelectorAll('[data-edit-post]').forEach(b=>b.onclick=async()=>{
+const card=b.closest('[data-post-card]');const old=card.querySelector('div[style*="white-space:pre-wrap"]').textContent;
+const content=prompt('Edit your post:',old);if(content===null||!content.trim())return;
+const {error}=await sb.from('connecta_posts').update({content:content.trim(),updated_at:new Date().toISOString()}).eq('id',Number(b.dataset.editPost)).eq('user_id',currentUser.id);
+if(error)alert('Edit failed: '+error.message);else await loadConnectaFeed();
+});
+}
 
-  const originalGo = go;
-  window.go = function(page) {
-    originalGo(page);
-    if (page === 'feed') loadConnectaFeed();
-  };
-
-  function feedNotice(message) {
-    const el = $('feedMessage');
-    if (el) {
-      el.textContent = message;
-      el.classList.remove('hidden');
-    }
-  }
-
-  const safeTime = value => new Date(value).toLocaleString();
-
-  async function loadConnectaFeed() {
-    if (!currentUser) return;
-
-    $('feedList').innerHTML = '<div class="empty">Loading posts…</div>';
-
-    const { data: posts, error } = await sb
-      .from('connecta_posts')
-      .select('id,user_id,content,media_url,media_type,created_at,updated_at')
-      .order('created_at', { ascending: false })
-      .limit(60);
-
-    if (error) {
-      $('feedList').innerHTML =
-        '<div class="status">Could not load feed: ' + esc(error.message) + '</div>';
-      return;
-    }
-
-    if (!posts || !posts.length) {
-      $('feedList').innerHTML =
-        '<div class="empty">No posts yet. Be the first to share something!</div>';
-      return;
-    }
-
-    const ids = [...new Set(posts.map(p => p.user_id))];
-
-    const [
-      { data: profiles },
-      { data: likes },
-      { data: comments },
-      { data: shares }
-    ] = await Promise.all([
-      sb.from('profiles').select('id,display_name,avatar_url').in('id', ids),
-      sb.from('connecta_post_likes').select('post_id,user_id').in('post_id', posts.map(p => p.id)),
-      sb.from('connecta_comments').select('id,post_id,user_id,parent_comment_id,body,created_at').in('post_id', posts.map(p => p.id)).order('created_at'),
-      sb.from('connecta_post_shares').select('post_id,user_id').in('post_id', posts.map(p => p.id))
-    ]);
-
-    const profileMap = new Map((profiles || []).map(p => [p.id, p]));
-    const likeRows = likes || [];
-    const commentRows = comments || [];
-    const shareRows = shares || [];
-
-    $('feedList').innerHTML = posts.map(p => {
-      const owner = profileMap.get(p.user_id) || {
-        display_name: 'CONNECTA member'
-      };
-
-      const mine = p.user_id === currentUser.id;
-      const liked = likeRows.some(
-        x => x.post_id === p.id && x.user_id === currentUser.id
-      );
-
-      const postComments = commentRows.filter(c => c.post_id === p.id);
-      const topComments = postComments.filter(c => !c.parent_comment_id);
-
-      const media = p.media_url
-        ? (p.media_type === 'video'
-          ? '<video class="feed-media" controls playsinline src="' + esc(p.media_url) + '"></video>'
-          : '<img class="feed-media" src="' + esc(p.media_url) + '" alt="Post image">')
-        : '';
-
-      const avatar = owner.avatar_url
-        ? '<img class="avatar" src="' + esc(owner.avatar_url) + '" alt="">'
-        : '<div class="avatar">' + esc(initials(owner.display_name)) + '</div>';
-
-      const commentsHtml = topComments.map(c => {
-        const cp = profileMap.get(c.user_id) || {};
-
-        const replies = postComments
-          .filter(r => r.parent_comment_id === c.id)
-          .map(r =>
-            '<div class="feed-comment feed-reply"><strong>' +
-            esc((profileMap.get(r.user_id) || {}).display_name || 'Member') +
-            '</strong> ' + esc(r.body) +
-            '<div class="feed-meta">' + safeTime(r.created_at) + '</div></div>'
-          ).join('');
-
-        return '<div class="feed-comment"><strong>' +
-          esc(cp.display_name || 'Member') + '</strong> ' +
-          esc(c.body) +
-          '<div class="feed-meta">' + safeTime(c.created_at) +
-          ' · <button class="link-btn" data-reply="' + c.id +
-          '" data-post="' + p.id + '">Reply</button></div></div>' + replies;
-      }).join('');
-
-      return '<article class="feed-card" data-post-card="' + p.id + '">' +
-        '<div class="feed-head">' + avatar +
-        '<div class="member-info"><strong>' +
-        esc(owner.display_name || 'CONNECTA member') +
-        '</strong><div class="feed-meta">' + safeTime(p.created_at) +
-        (p.updated_at && p.updated_at !== p.created_at ? ' · edited' : '') +
-        '</div></div>' +
-        (mine
-          ? '<button class="btn secondary" data-edit-post="' + p.id + '">Edit</button>' +
-            '<button class="btn secondary" data-delete-post="' + p.id + '">Delete</button>'
-          : '') +
-        '</div>' +
-        '<div style="white-space:pre-wrap;overflow-wrap:anywhere;margin-top:12px">' +
-        esc(p.content) + '</div>' + media +
-        '<div class="feed-actions">' +
-        '<button class="btn ' + (liked ? 'good' : 'secondary') +
-        '" data-like="' + p.id + '">' +
-        (liked ? '♥ Liked' : '♡ Like') + ' · ' +
-        likeRows.filter(x => x.post_id === p.id).length + '</button>' +
-        '<button class="btn secondary" data-focus-comment="' + p.id + '">' +
-        'Comment · ' + postComments.length + '</button>' +
-        '<button class="btn secondary" data-share="' + p.id + '">' +
-        'Share · ' + shareRows.filter(x => x.post_id === p.id).length +
-        '</button></div>' +
-        '<div class="feed-comments">' + commentsHtml + '</div>' +
-        '<form class="chat-send" data-comment-form="' + p.id + '">' +
-        '<input class="field" name="body" maxlength="2000" placeholder="Write a comment…" required>' +
-        '<button class="btn">Send</button></form></article>';
-    }).join('');
-
-    $('feedList').querySelectorAll('[data-like]').forEach(b => b.onclick = async () => {
-      b.disabled = true;
-      const pid = Number(b.dataset.like);
-      const existing = likeRows.find(
-        x => x.post_id === pid && x.user_id === currentUser.id
-      );
-
-      const result = existing
-        ? await sb.from('connecta_post_likes').delete().eq('post_id', pid).eq('user_id', currentUser.id)
-        : await sb.from('connecta_post_likes').insert({ post_id: pid, user_id: currentUser.id });
-
-      if (result.error) alert('Like failed: ' + result.error.message);
-      else loadConnectaFeed();
-    });
-
-    $('feedList').querySelectorAll('[data-comment-form]').forEach(form => {
-      form.onsubmit = async e => {
-        e.preventDefault();
-        const body = form.elements.body.value.trim();
-        if (!body) return;
-
-        const { error } = await sb.from('connecta_comments').insert({
-          post_id: Number(form.dataset.commentForm),
-          user_id: currentUser.id,
-          body
-        });
-
-        if (error) alert('Comment failed: ' + error.message);
-        else loadConnectaFeed();
-      };
-    });
-
-    $('feedList').querySelectorAll('[data-focus-comment]').forEach(b => {
-      b.onclick = () =>
-        $('feedList').querySelector(
-          '[data-comment-form="' + b.dataset.focusComment + '"] input'
-        ).focus();
-    });
-
-    $('feedList').querySelectorAll('[data-reply]').forEach(b => {
-      b.onclick = async () => {
-        const body = prompt('Write your reply:');
-        if (!body || !body.trim()) return;
-
-        const { error } = await sb.from('connecta_comments').insert({
-          post_id: Number(b.dataset.post),
-          user_id: currentUser.id,
-          parent_comment_id: Number(b.dataset.reply),
-          body: body.trim()
-        });
-
-        if (error) alert('Reply failed: ' + error.message);
-        else loadConnectaFeed();
-      };
-    });
-
-    $('feedList').querySelectorAll('[data-share]').forEach(b => {
-      b.onclick = async () => {
-        const pid = Number(b.dataset.share);
-        const url = location.origin + location.pathname + '#post-' + pid;
-
-        const { error } = await sb.from('connecta_post_shares').upsert(
-          { post_id: pid, user_id: currentUser.id },
-          { onConflict: 'post_id,user_id', ignoreDuplicates: true }
-        );
-
-        if (error) {
-          alert('Share failed: ' + error.message);
-          return;
-        }
-
-        try {
-          if (navigator.share) {
-            await navigator.share({ title: 'CONNECTA post', url });
-          } else {
-            await navigator.clipboard.writeText(url);
-            alert('Post link copied.');
-          }
-        } catch (_) {}
-
-        loadConnectaFeed();
-      };
-    });
-
-    $('feedList').querySelectorAll('[data-delete-post]').forEach(b => {
-      b.onclick = async () => {
-        if (!confirm('Delete this post?')) return;
-
-        const pid = Number(b.dataset.deletePost);
-        const { error } = await sb.from('connecta_posts')
-          .delete().eq('id', pid).eq('user_id', currentUser.id);
-
-        if (error) alert('Delete failed: ' + error.message);
-        else loadConnectaFeed();
-      };
-    });
-
-    $('feedList').querySelectorAll('[data-edit-post]').forEach(b => {
-      b.onclick = async () => {
-        const card = b.closest('[data-post-card]');
-        const old = card.querySelector('div[style*="white-space:pre-wrap"]').textContent;
-        const content = prompt('Edit your post:', old);
-
-        if (content === null || !content.trim()) return;
-
-        const { error } = await sb.from('connecta_posts')
-          .update({
-            content: content.trim(),
-            updated_at: new Date().toISOString()
-          })
-          .eq('id', Number(b.dataset.editPost))
-          .eq('user_id', currentUser.id);
-
-        if (error) alert('Edit failed: ' + error.message);
-        else loadConnectaFeed();
-      };
-    });
-  }
-
-  $('feedPublish').onclick = async () => {
-    if (!currentUser) return;
-
-    const content = $('feedText').value.trim();
-    const file = $('feedMedia').files[0];
-
-    if (!content && !file) {
-      return feedNotice('Write something or choose a photo/video first.');
-    }
-
-    if (file && !/^(image|video)\//.test(file.type)) {
-      return feedNotice('Only image and video files are allowed.');
-    }
-
-    if (file && file.size > 50 * 1024 * 1024) {
-      return feedNotice('Media must be 50 MB or smaller.');
-    }
-
-    const button = $('feedPublish');
-    button.disabled = true;
-    button.textContent = 'Publishing…';
-
-    try {
-      let media_url = null;
-      let media_type = null;
-
-      if (file) {
-        media_type = file.type.startsWith('video/') ? 'video' : 'image';
-
-        const ext = (file.name.split('.').pop() ||
-          (media_type === 'video' ? 'mp4' : 'jpg'))
-          .toLowerCase().replace(/[^a-z0-9]/g, '');
-
-        const path = currentUser.id + '/' + Date.now() + '-' +
-          Math.random().toString(36).slice(2) + '.' + ext;
-
-        const { error: uploadError } = await sb.storage
-          .from('connecta-posts')
-          .upload(path, file, {
-            contentType: file.type,
-            upsert: false
-          });
-
-        if (uploadError) throw uploadError;
-
-        media_url = sb.storage.from('connecta-posts')
-          .getPublicUrl(path).data.publicUrl;
-      }
-
-      const { error } = await sb.from('connecta_posts').insert({
-        user_id: currentUser.id,
-        content,
-        media_url,
-        media_type
-      });
-
-      if (error) throw error;
-
-      $('feedText').value = '';
-      $('feedMedia').value = '';
-      $('feedMessage').classList.add('hidden');
-      await loadConnectaFeed();
-
-    } catch (e) {
-      feedNotice('Could not publish: ' + e.message);
-    } finally {
-      button.disabled = false;
-      button.textContent = 'Publish';
-    }
-  };
-
-  $('feedRefresh').onclick = loadConnectaFeed;
-})();
+$('feedPublish').onclick=async()=>{
+if(!currentUser)return;
+const content=$('feedText').value.trim(),file=$('feedMedia').files[0];
+if(!content&&!file)return feedNotice('Write something or choose a photo/video first.');
+if(file&&!/^(image|video)\//.test(file.type))return feedNotice('Only image and video files are allowed.');
+if(file&&file.size>50*1024*1024)return feedNotice('Media must be 50 MB or smaller.');
+const button=$('feedPublish');button.disabled=true;button.textContent='Publishing…';
+try{
+let media_url=null,media_type=null;
+if(file){
+media_type=file.type.startsWith('video/')?'video':'image';
+const ext=(file.name.split('.').pop()||(media_type==='video'?'mp4':'jpg')).toLowerCase().replace(/[^a-z0-9]/g,'');
+const path=currentUser.id+'/'+Date.now()+'-'+Math.random().toString(36).slice(2)+'.'+ext;
+const {error:uploadError}=await sb.storage.from('connecta-posts').upload(path,file,{contentType:file.type,upsert:false});
+if(uploadError)throw uploadError;
+media_url=sb.storage.from('connecta-posts').getPublicUrl(path).data.publicUrl;
+}
+const {error}=await sb.from('connecta_posts').insert({user_id:currentUser.id,content,media_url,media_type});
+if(error)throw error;
+$('feedText').value='';$('feedMedia').value='';$('feedMessage').classList.add('hidden');
+await loadConnectaFeed();
+}catch(e){feedNotice('Could not publish: '+e.message)}
+finally{button.disabled=false;button.textContent='Publish'}
+};
+$('feedRefresh').onclick=loadConnectaFeed;
 </script></body></html>
