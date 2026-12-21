@@ -114,4 +114,137 @@ $('logoutBtn').onclick=async()=>{[presencePoll,messagePoll,notificationPoll,gues
 sb.auth.onAuthStateChange((event,session)=>{if(event==='SIGNED_OUT'){currentUser=null;authMode()}});
 sb.auth.getSession().then(({data,error})=>{if(error)console.warn(error.message);if(data.session)boot(data.session.user)}).catch(e=>console.error(e));
 guestStats();setInterval(guestStats,15000);
+/* CONNECTA COMMUNITY PREVIEW — 50 MEMBERS + 50 POSTS */
+const sampleMembers = [
+["Aarav Sharma","Photography, Travel"],["Nusrat Jahan","Music, Fashion"],
+["Rahul Das","Technology, Gaming"],["Mim Akter","Books, Movies"],
+["Arif Hossain","Football, Fitness"],["Ananya Roy","Art, Design"],
+["Samiul Islam","Travel, Nature"],["Priya Sen","Music, Reading"],
+["Tanvir Ahmed","Cricket, Technology"],["Sadia Rahman","Cooking, Lifestyle"],
+["Rohan Gupta","Gaming, Movies"],["Tanjila Noor","Fashion, Photography"],
+["Fahim Khan","Sports, Music"],["Mehedi Hasan","Technology, Travel"],
+["Ishita Das","Books, Art"],["Adnan Kabir","Fitness, Football"],
+["Mahiya Islam","Movies, Music"],["Sourav Roy","Photography, Nature"],
+["Farzana Akter","Lifestyle, Travel"],["Nabil Ahmed","Gaming, Technology"],
+["Ayesha Siddika","Fashion, Books"],["Shakib Hasan","Cricket, Movies"],
+["Riya Chowdhury","Art, Music"],["Imran Hossain","Travel, Food"],
+["Sanjana Roy","Photography, Fashion"],["Rakibul Islam","Technology, Sports"],
+["Tisha Rahman","Reading, Nature"],["Anik Das","Gaming, Music"],
+["Samira Khan","Cooking, Travel"],["Rifat Ahmed","Football, Fitness"],
+["Puja Saha","Art, Movies"],["Hasan Mahmud","Photography, Technology"],
+["Maliha Noor","Fashion, Lifestyle"],["Joy Das","Music, Gaming"],
+["Sabrina Islam","Books, Travel"],["Asif Rahman","Sports, Technology"],
+["Nandini Roy","Nature, Photography"],["Shuvo Ahmed","Movies, Football"],
+["Jannatul Ferdous","Cooking, Fashion"],["Raihan Kabir","Travel, Gaming"],
+["Oishi Das","Art, Reading"],["Sakib Rahman","Music, Sports"],
+["Moumita Sen","Photography, Lifestyle"],["Fardin Islam","Technology, Movies"],
+["Labiba Ahmed","Fashion, Music"],["Amit Roy","Travel, Nature"],
+["Nafisa Jahan","Books, Photography"],["Siam Hossain","Gaming, Football"],
+["Rumana Akter","Art, Cooking"],["Niloy Das","Fitness, Travel"]
+].map((m,i)=>({
+ id:"sample-"+(i+1),
+ name:m[0],
+ interests:m[1],
+ bio:"Hello! I enjoy connecting with people, sharing ideas and exploring new interests.",
+ avatar:"https://randomuser.me/api/portraits/"+(i%2===0?"men":"women")+"/"+(i%50+1)+".jpg"
+}));
+
+const samplePostTexts = [
+"আজকের দিনটা নিজের মতো করে উপভোগ করছি। তোমাদের দিন কেমন যাচ্ছে?",
+"নতুন কিছু শেখার আনন্দই আলাদা। প্রতিদিন একটু একটু করে এগিয়ে যাই।",
+"ভালো মানুষের সঙ্গে ভালো সময় কাটানোর বিকল্প নেই।",
+"স্বপ্ন বড় রাখো, চেষ্টা চালিয়ে যাও। একদিন ঠিকই সফল হবে।",
+"আজকের ছোট্ট মুহূর্তগুলোই একদিন সুন্দর স্মৃতি হয়ে থাকবে।",
+"নিজেকে সময় দেওয়া খুব জরুরি।",
+"নতুন জায়গা, নতুন অভিজ্ঞতা—জীবন সুন্দর!",
+"সবার জন্য রইল অনেক ভালোবাসা ও শুভকামনা।",
+"এক কাপ চা আর পছন্দের গান—দিনটা সুন্দর করার জন্য যথেষ্ট।",
+"জীবনে সবকিছু একদিনে হয় না। ধৈর্য ধরতে হয়।",
+"আজ একটু নিজের জন্য সময় রাখলাম।",
+"বন্ধুত্ব মানে পাশে থাকা, শুধু কথা বলা নয়।",
+"প্রতিদিন নতুন কিছু করার চেষ্টা করছি।",
+"হাসিখুশি থাকুন, জীবন অনেক সুন্দর।",
+"ছোট ছোট অর্জনগুলোও উদযাপন করা উচিত।",
+"প্রকৃতির মাঝে সময় কাটালে মন ভালো হয়ে যায়।",
+"নিজের ওপর বিশ্বাস রাখুন।",
+"আজকের লক্ষ্য—গতকালের চেয়ে একটু ভালো হওয়া।",
+"নতুন মানুষের সঙ্গে পরিচিত হতে ভালো লাগে।",
+"সুন্দর একটি বিকেল সবার কাটুক।",
+"জীবনের প্রতিটি অভিজ্ঞতা কিছু না কিছু শেখায়।",
+"পছন্দের কাজ করতে পারলে সময় কখন চলে যায় বোঝা যায় না।",
+"ভালো কিছু শুরু করার জন্য নিখুঁত সময়ের অপেক্ষা করবেন না।",
+"একটু হাসি অনেক কিছু বদলে দিতে পারে।",
+"আজকের মুহূর্তটাকে উপভোগ করুন।"
+];
+
+const samplePosts = Array.from({length:50},(_,i)=>({
+ id:"sample-post-"+(i+1),
+ member:sampleMembers[i],
+ content:samplePostTexts[i%samplePostTexts.length],
+ image:"https://picsum.photos/seed/connecta-community-"+(i+1)+"/900/600",
+ likes:12+(i*7)%180,
+ comments:2+(i*3)%35,
+ date:new Date(Date.now()-i*3600000).toLocaleString()
+}));
+
+/* Add sample members without touching real Supabase members */
+const originalRenderPeople = renderPeople;
+renderPeople = function(){
+ originalRenderPeople();
+ const q=$('memberSearch').value.trim().toLowerCase();
+ const filtered=sampleMembers.filter(p=>
+  (p.name+" "+p.interests+" "+p.bio).toLowerCase().includes(q)
+ );
+ if(!filtered.length)return;
+ const html=filtered.map(p=>`
+  <div class="member">
+   <img class="avatar" src="${p.avatar}" alt="${esc(p.name)}">
+   <div class="member-info">
+    <strong>${esc(p.name)}</strong>
+    <span class="small muted">${esc(p.interests)}</span>
+    <div class="small muted">${esc(p.bio)}</div>
+   </div>
+   <span class="pill">Member</span>
+  </div>
+ `).join('');
+ $('peopleList').insertAdjacentHTML('beforeend',html);
+};
+
+/* Add 50 scrollable sample posts after real posts */
+const originalRenderFeed = renderFeed;
+renderFeed = async function(){
+ await originalRenderFeed();
+
+ const q=$('feedSearch').value.trim().toLowerCase();
+ const filtered=samplePosts.filter(p=>
+  (p.content+" "+p.member.name+" "+p.member.interests).toLowerCase().includes(q)
+ );
+
+ if(!filtered.length)return;
+
+ const html=filtered.map(p=>`
+  <article class="feed-card">
+   <div class="feed-head">
+    <img class="avatar" src="${p.member.avatar}" alt="${esc(p.member.name)}">
+    <div class="member-info">
+     <strong>${esc(p.member.name)}</strong>
+     <div class="feed-meta">${p.date}</div>
+    </div>
+   </div>
+   <div style="white-space:pre-wrap;overflow-wrap:anywhere;margin-top:10px">${esc(p.content)}</div>
+   <img class="feed-media" loading="lazy" src="${p.image}" alt="Community post">
+   <div class="feed-meta">${p.likes} likes · ${p.comments} comments</div>
+   <div class="feed-actions">
+    <button class="btn secondary" type="button"
+     onclick="this.classList.toggle('good');this.textContent=this.classList.contains('good')?'♥ Liked':'♡ Like'">♡ Like</button>
+    <button class="btn secondary" type="button"
+     onclick="alert('This is a community preview post.')">Comment</button>
+    <button class="btn secondary" type="button"
+     onclick="if(navigator.share){navigator.share({title:'CONNECTA',text:${JSON.stringify(p.content)}})}else{alert('CONNECTA community post')}">Share</button>
+   </div>
+  </article>
+ `).join('');
+
+ $('feedList').insertAdjacentHTML('beforeend',html);
+};
 </script></body></html>
